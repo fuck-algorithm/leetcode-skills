@@ -35,9 +35,15 @@ export function renderFrame(
     reduced
   };
 
-  renderContainers(layer.select<SVGGElement>('.layer-containers'), visibleFrame.containers ?? [], timing);
-  renderEdges(layer.select<SVGGElement>('.layer-edges'), visibleFrame.edges, nodeById, timing);
-  renderArrows(layer.select<SVGGElement>('.layer-arrows'), visibleFrame.arrows, timing, locale);
-  renderNodes(layer.select<SVGGElement>('.layer-nodes'), visibleFrame.nodes, timing, locale);
-  renderLabels(layer.select<SVGGElement>('.layer-labels'), visibleFrame.labels, nodeById, timing, locale);
+  renderContainers(layer.select<SVGGElement>('.layer-containers'), frame.containers ?? [], timing);
+  renderEdges(layer.select<SVGGElement>('.layer-edges'), frame.edges, nodeById, timing);
+  renderArrows(layer.select<SVGGElement>('.layer-arrows'), frame.arrows, timing);
+  renderNodes(layer.select<SVGGElement>('.layer-nodes'), frame.nodes, timing);
+  renderLabels(
+    layer.select<SVGGElement>('.layer-labels'),
+    frame.labels,
+    nodeById,
+    timing,
+    frame.containers ?? []
+  );
 }

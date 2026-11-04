@@ -1,7 +1,8 @@
-# LeetCode {题号}: {英文标题} — Algorithm Visualization
+# LeetCode {题号}. {英文标题} — Algorithm Visualization
 
-An interactive, step-by-step visualization of LeetCode {题号} ({英文标题}).
+[简体中文](README.zh-CN.md) | **English**
 
-- Problem: https://leetcode.com/problems/{slug}/
+An interactive, step-by-step visualization of how the algorithm for LeetCode {题号}. {英文标题} runs.
+
+- Problem: https://leetcode.cn/problems/{slug}/
 - Live demo: https://{github_username}.github.io/leetcode-{题号}-{slug}-visualization/
-- 简体中文: [README.zh-CN.md](README.zh-CN.md)
