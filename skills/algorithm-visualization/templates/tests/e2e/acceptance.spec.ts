@@ -19,7 +19,7 @@ function parseStepText(text: string): { current: number; total: number } {
 }
 
 test.describe('Algorithm Visualization Acceptance', () => {
-  test('E2E-017 双语 UI 文案完整覆盖', async ({ page }) => {
+  test('E2E-016 双语 UI 文案完整覆盖', async ({ page }) => {
     await gotoHome(page);
     const english = page.getByTestId('ui-language-en');
     const chinese = page.getByTestId('ui-language-zh-CN');
@@ -248,7 +248,7 @@ test.describe('Algorithm Visualization Acceptance', () => {
     expect(hasPurple).toBe(false);
   });
 
-  test('E2E-016 首访 English、偏好记忆与演示状态保持', async ({ page }) => {
+  test('E2E-017 首访 English、偏好记忆与演示状态保持', async ({ page }) => {
     await gotoHome(page);
     await expect(page.locator('[data-testid="app-root"]')).toHaveAttribute('lang', 'en');
     await expect(page.getByTestId('ui-language-en')).toHaveAttribute('aria-pressed', 'true');
