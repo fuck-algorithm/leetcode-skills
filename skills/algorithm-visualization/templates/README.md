@@ -1,6 +1,7 @@
-# LeetCode {题号}. {中文标题} 可视化题解
+# LeetCode {题号}: {英文标题} — Algorithm Visualization
 
-这是 LeetCode {题号}《{中文标题}》的算法可视化动画项目。
+An interactive, step-by-step visualization of LeetCode {题号} ({英文标题}).
 
-- 题目链接: https://leetcode.cn/problems/{slug}/
-- 在线演示: https://{github_username}.github.io/leetcode-{题号}-{slug}-visualization/
+- Problem: https://leetcode.com/problems/{slug}/
+- Live demo: https://{github_username}.github.io/leetcode-{题号}-{slug}-visualization/
+- 简体中文: [README.zh-CN.md](README.zh-CN.md)

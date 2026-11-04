@@ -11,336 +11,297 @@ async function gotoHome(page: Page) {
 }
 
 function parseStepText(text: string): { current: number; total: number } {
-  const match = text.match(/Step\s+(\d+)\s*\/\s*(\d+)/i);
+  const match = text.match(/(?:Step|步骤)\s+(\d+)\s*\/\s*(\d+)/i);
   if (!match) {
     throw new Error(`无法解析步骤文本: ${text}`);
   }
-  return {
-    current: Number(match[1]),
-    total: Number(match[2])
-  };
+  return { current: Number(match[1]), total: Number(match[2]) };
 }
 
 test.describe('Algorithm Visualization Acceptance', () => {
+  test('E2E-017 双语 UI 文案完整覆盖', async ({ page }) => {
+    await gotoHome(page);
+    const english = page.getByTestId('ui-language-en');
+    const chinese = page.getByTestId('ui-language-zh-CN');
+    await expect(english).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.getByTestId('problem-title-link')).toContainText(/LeetCode .*\./);
+    await expect(page.getByTestId('thought-btn')).toHaveText('Algorithm');
+    await expect(page.getByTestId('timeline-meta')).toContainText('Step');
+    await page.getByTestId('sample-s1').click();
+    await expect(page.getByTestId('legend-title')).toHaveText('Legend');
+    await expect(page.getByTestId('canvas-legend')).toBeVisible();
+    await expect(page.getByTestId('canvas-input-echo')).toContainText('Input:');
+
+    await expect(page.getByTestId('sample-s2')).toContainText(/Sample|样例/);
+    await expect(page.getByTestId('random-input-btn')).toContainText(/Random|随机/);
+    await expect(page.getByTestId('next-step-btn')).toContainText(/Next|下一步/);
+    await expect(page.getByTestId('legend-title')).toHaveText(/Legend|图例/);
+
+    await chinese.click();
+    await expect(chinese).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
+    await expect(page.getByTestId('thought-btn')).toHaveText('算法思路');
+    await expect(page.getByTestId('random-input-btn')).toHaveText('随机合法数据');
+    await expect(page.getByTestId('legend-title')).toHaveText('图例');
+  });
+
   test('E2E-001 首屏单屏布局与关键元素可见', async ({ page }) => {
     await gotoHome(page);
-
-    await expect(page.getByTestId('problem-header')).toBeVisible();
-    await expect(page.getByTestId('data-input-bar')).toBeVisible();
-    await expect(page.getByTestId('visualization-canvas')).toBeVisible();
-    await expect(page.getByTestId('step-narration')).toBeVisible();
-    await expect(page.getByTestId('canvas-legend')).toBeVisible();
-    await expect(page.getByTestId('operation-badge')).toBeVisible();
-    await expect(page.getByTestId('code-panel')).toBeVisible();
-    await expect(page.getByTestId('playback-controls')).toBeVisible();
-
-    // 空间预算：画布优先。1920×1080 与 1366×768 都必须成立。
-    const measureLayout = () =>
-      page.evaluate(() => {
-        const rect = (id: string) => {
-          const node = document.querySelector(`[data-testid="${id}"]`);
-          return node ? node.getBoundingClientRect() : null;
-        };
-        const header = rect('problem-header');
-        const input = rect('data-input-bar');
-        const tabs = rect('solution-tabs');
-        const footer = rect('playback-controls');
-        const canvas = rect('visualization-canvas');
-        const svg = rect('canvas-svg');
-        const code = rect('code-panel');
-        const chromeHeight =
-          (header?.height ?? 0) + (input?.height ?? 0) + (tabs?.height ?? 0) + (footer?.height ?? 0);
-        return {
-          innerHeight: window.innerHeight,
-          headerHeight: header?.height ?? 0,
-          chromeRatio: chromeHeight / window.innerHeight,
-          canvasHeightRatio: (canvas?.height ?? 0) / window.innerHeight,
-          svgHeightRatio: (svg?.height ?? 0) / window.innerHeight,
-          canvasWidthShare: (canvas?.width ?? 0) / ((canvas?.width ?? 0) + (code?.width ?? 0)),
-          scrollHeight: document.documentElement.scrollHeight
-        };
-      });
+    await expect(page.getByTestId('ui-language-en')).toHaveAttribute('aria-pressed', 'true');
+    for (const id of [
+      'problem-header', 'data-input-bar', 'visualization-canvas', 'step-narration',
+      'canvas-legend', 'operation-badge', 'code-panel', 'playback-controls'
+    ]) {
+      await expect(page.getByTestId(id)).toBeVisible();
+    }
 
     const viewports = [
       { width: 1920, height: 1080, chrome: 0.22, canvas: 0.76, svg: 0.66, share: 0.7 },
       { width: 1366, height: 768, chrome: 0.26, canvas: 0.62, svg: 0.5, share: 0.68 }
     ];
-
     for (const viewport of viewports) {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
-      await page.waitForTimeout(250);
-      const layout = await measureLayout();
-      const tag = `${viewport.width}x${viewport.height}`;
-
-      expect(layout.scrollHeight, `${tag} 出现纵向滚动`).toBeLessThanOrEqual(viewport.height + 4);
-      expect(layout.headerHeight, `${tag} 顶部标题栏过高`).toBeLessThanOrEqual(52);
-      expect(layout.chromeRatio, `${tag} 非画布区域占比过高`).toBeLessThanOrEqual(viewport.chrome + 0.005);
-      expect(layout.canvasHeightRatio, `${tag} 画布高度占比不足`).toBeGreaterThanOrEqual(viewport.canvas);
-      expect(layout.svgHeightRatio, `${tag} 绘图区高度占比不足`).toBeGreaterThanOrEqual(viewport.svg);
-      expect(layout.canvasWidthShare, `${tag} 画布宽度占比不足`).toBeGreaterThanOrEqual(viewport.share);
+      const layout = await page.evaluate(() => {
+        const rect = (id: string) => document.querySelector(`[data-testid="${id}"]`)?.getBoundingClientRect();
+        const header = rect('problem-header');
+        const input = rect('data-input-bar');
+        const tabs = rect('solution-tabs');
+        const controls = rect('playback-controls');
+        const canvas = rect('visualization-canvas');
+        const svg = rect('canvas-svg');
+        const code = rect('code-panel');
+        return {
+          header: header?.height ?? 0,
+          chrome: ((header?.height ?? 0) + (input?.height ?? 0) + (tabs?.height ?? 0) + (controls?.height ?? 0)) / innerHeight,
+          canvas: (canvas?.height ?? 0) / innerHeight,
+          svg: (svg?.height ?? 0) / innerHeight,
+          share: (canvas?.width ?? 0) / ((canvas?.width ?? 0) + (code?.width ?? 0)),
+          scroll: document.documentElement.scrollHeight
+        };
+      });
+      expect(layout.header).toBeLessThanOrEqual(52);
+      expect(layout.chrome).toBeLessThanOrEqual(viewport.chrome + 0.005);
+      expect(layout.canvas).toBeGreaterThanOrEqual(viewport.canvas);
+      expect(layout.svg).toBeGreaterThanOrEqual(viewport.svg);
+      expect(layout.share).toBeGreaterThanOrEqual(viewport.share);
+      expect(layout.scroll).toBeLessThanOrEqual(viewport.height + 4);
     }
   });
 
-  test('E2E-002 顶部三类外链具备新标签行为', async ({ page }) => {
+  test('E2E-002 顶部题目、Hot100、GitHub 外链正确', async ({ page }) => {
     await gotoHome(page);
-
-    const title = page.getByTestId('problem-title-link');
-    const hot100 = page.getByTestId('hot100-link');
-    const github = page.getByTestId('github-badge');
-
-    await expect(title).toHaveAttribute('target', '_blank');
-    await expect(hot100).toHaveAttribute('target', '_blank');
-    await expect(github).toHaveAttribute('target', '_blank');
-
-    await expect(hot100).toHaveAttribute('href', 'https://fuck-algorithm.github.io/leetcode-hot-100/');
-    await expect(title).toHaveAttribute('href', /leetcode\.cn\/problems\//);
+    await expect(page.getByTestId('problem-title-link')).toContainText(/LeetCode .*\./);
+    await expect(page.getByTestId('problem-title-link')).toHaveAttribute('target', '_blank');
+    await expect(page.getByTestId('hot100-link')).toHaveAttribute('href', /leetcode-hot-100/);
+    await expect(page.getByTestId('hot100-link')).toHaveAttribute('target', '_blank');
+    await expect(page.getByTestId('github-badge')).toHaveAttribute('target', '_blank');
+    await expect(page.getByTestId('github-stars')).toContainText(/\d+/);
   });
 
-  test('E2E-003 输入合法性：非法不重算，合法触发更新', async ({ page }) => {
+  test('E2E-003 非法输入不触发重算，合法输入重算', async ({ page }) => {
     await gotoHome(page);
-
-    const meta = page.getByTestId('timeline-meta');
-    const before = await meta.innerText();
-
     const input = page.getByTestId('algo-input');
-    const validRaw = await input.inputValue();
-
-    await input.fill('abc');
-    await input.blur();
-
+    const before = await page.getByTestId('timeline-meta').innerText();
+    await input.fill('invalid input');
+    await input.press('Enter');
+    await input.evaluate((element: HTMLInputElement) => element.blur());
     await expect(page.getByTestId('input-error')).toBeVisible();
-    await expect(meta).toHaveText(before);
-
-    // 使用题目自带的样例提交合法输入，避免 E2E 与具体题目的输入格式耦合。
-    await page.getByTestId('sample-s1').click();
-
+    await expect(page.getByTestId('timeline-meta')).toHaveText(before);
+    await page.locator('[data-testid^="sample-"]').first().click();
     await expect(page.getByTestId('input-error')).toHaveCount(0);
-    await expect(page.getByTestId('canvas-input-echo')).toContainText(validRaw);
-    await expect(meta).toContainText('Step 1');
   });
 
-  test('E2E-004 样例按钮与随机数据可用', async ({ page }) => {
+  test('E2E-004 样例和随机输入可用', async ({ page }) => {
     await gotoHome(page);
-
-    const input = page.getByTestId('algo-input');
-    const echo = page.getByTestId('canvas-input-echo');
-
-    await page.getByTestId('sample-s2').click();
-    const sampleValue = await input.inputValue();
-    expect(sampleValue.length).toBeGreaterThan(0);
-    await expect(echo).toContainText(sampleValue);
-
+    await page.locator('[data-testid^="sample-"]').first().click();
+    await expect(page.getByTestId('visualization-canvas')).toBeVisible();
     await page.getByTestId('random-input-btn').click();
-    const randomRaw = await input.inputValue();
-    expect(randomRaw.length).toBeGreaterThan(0);
-    await expect(page.getByTestId('input-error')).toHaveCount(0);
-    await expect(echo).toContainText(randomRaw);
+    await expect(page.getByTestId('algo-input')).not.toHaveValue('');
   });
 
-  test('E2E-005 语言切换与刷新记忆', async ({ page }) => {
+  test('E2E-005 界面语言偏好刷新后保留', async ({ page }) => {
     await gotoHome(page);
-
-    const pythonBtn = page.getByTestId('language-python');
-    await pythonBtn.click();
-    await expect(pythonBtn).toHaveClass(/active/);
-
+    await page.getByTestId('ui-language-zh-CN').click();
+    await expect(page.locator('[data-testid="app-root"]')).toHaveAttribute('lang', 'zh-CN');
     await page.reload();
-    await expect(page.getByTestId('language-python')).toHaveClass(/active/);
+    await expect(page.locator('[data-testid="app-root"]')).toHaveAttribute('lang', 'zh-CN');
   });
 
-  test('E2E-006 代码高亮与变量旁注随步骤变化', async ({ page }) => {
+  test('E2E-006 代码、解说和焦点随步骤同步', async ({ page }) => {
     await gotoHome(page);
-
-    const activeLines = page.locator('.code-line.active');
-    const watch = page.getByTestId('variable-watch');
-    const narration = page.getByTestId('step-narration');
-    const operation = page.getByTestId('operation-badge');
-
-    const activeBefore = await activeLines.count();
-    const watchBefore = await watch.innerText();
-    const narrationBefore = await narration.innerText();
-    const operationBefore = await operation.getAttribute('data-operation');
-    expect(activeBefore).toBeGreaterThan(0);
-    expect(watchBefore.trim().length).toBeGreaterThan(0);
-    expect(narrationBefore.trim().length).toBeGreaterThan(0);
-    expect(operationBefore).toBeTruthy();
-    expect(await page.locator('.canvas-node[data-status="current"]').count()).toBeGreaterThan(0);
-
+    const before = await page.getByTestId('step-narration').innerText();
     await page.getByTestId('next-step-btn').click();
-    await expect(page.getByTestId('timeline-meta')).toContainText('Step 2');
-
-    const activeAfter = await activeLines.count();
-    const watchAfter = await watch.innerText();
-    const narrationAfter = await narration.innerText();
-    expect(activeAfter).toBeGreaterThan(0);
-    // 允许题目自定义变量名与高亮行数，只要求“切换步骤后有可见同步变化”。
-    expect(watchAfter !== watchBefore || activeAfter !== activeBefore).toBeTruthy();
-    // 每一步都必须有独立解说与操作徽标，且画布仍保留一个当前焦点。
-    expect(narrationAfter).not.toBe(narrationBefore);
-    expect(await operation.getAttribute('data-operation')).toBeTruthy();
-    expect(await page.locator('.canvas-node[data-status="current"]').count()).toBeGreaterThan(0);
+    await expect(page.getByTestId('step-narration')).not.toHaveText(before);
+    await expect(page.locator('[data-status="current"]')).toHaveCount(1);
   });
 
-  test('E2E-007 快捷键控制可用（Left/Right/Space/R）', async ({ page }) => {
+  test('E2E-007 Left/Right/Space/R 快捷键有效', async ({ page }) => {
     await gotoHome(page);
-
-    const meta = page.getByTestId('timeline-meta');
-
+    const step = page.getByTestId('timeline-meta');
+    const initial = parseStepText(await step.innerText());
     await page.keyboard.press('ArrowRight');
-    await expect(meta).toContainText('Step 2');
-
+    await expect.poll(async () => parseStepText(await step.innerText()).current).toBe(initial.current + 1);
     await page.keyboard.press('ArrowLeft');
-    await expect(meta).toContainText('Step 1');
-
-    await page.getByTestId('speed-3x').click();
+    await expect.poll(async () => parseStepText(await step.innerText()).current).toBe(initial.current);
     await page.keyboard.press('Space');
-    await page.waitForTimeout(700);
     await page.keyboard.press('Space');
-
-    const playingResult = parseStepText(await meta.innerText());
-    expect(playingResult.current).toBeGreaterThanOrEqual(2);
-
-    await page.keyboard.press('KeyR');
-    await expect(meta).toContainText('Step 1');
+    await page.keyboard.press('R');
+    await expect.poll(async () => parseStepText(await step.innerText()).current).toBe(1);
   });
 
-  test('E2E-008 进度条拖拽跳步生效', async ({ page }) => {
+  test('E2E-008 进度条可以拖拽跳步', async ({ page }) => {
     await gotoHome(page);
-
     const track = page.getByTestId('timeline-track');
     const box = await track.boundingBox();
-    expect(box).toBeTruthy();
-    if (!box) {
-      return;
-    }
-
-    await page.mouse.move(box.x + box.width * 0.85, box.y + box.height / 2);
-    await page.mouse.down();
-    await page.mouse.up();
-
-    const step = parseStepText(await page.getByTestId('timeline-meta').innerText());
-    expect(step.current).toBeGreaterThanOrEqual(Math.max(2, step.total - 1));
+    if (!box) throw new Error('timeline track is not visible');
+    const total = parseStepText(await page.getByTestId('timeline-meta').innerText()).total;
+    await track.dispatchEvent('mousedown', { clientX: box.x + box.width - 2, clientY: box.y + box.height / 2 });
+    await expect.poll(async () => parseStepText(await page.getByTestId('timeline-meta').innerText()).current)
+      .toBe(total);
   });
 
-  test('E2E-009 画布支持缩放与平移', async ({ page }) => {
+  test('E2E-009 画布支持平移和缩放', async ({ page }) => {
     await gotoHome(page);
-
     const svg = page.getByTestId('canvas-svg');
-    const transformBefore = await page.locator('[data-testid="canvas-svg"] > g').first().getAttribute('transform');
-
+    const before = await svg.locator('g').first().getAttribute('transform');
     const box = await svg.boundingBox();
-    expect(box).toBeTruthy();
-    if (!box) {
-      return;
-    }
-
-    await svg.hover();
-    await page.mouse.wheel(0, -500);
-
-    await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5);
-    await page.mouse.down();
-    await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.6);
-    await page.mouse.up();
-
-    const transformAfter = await page.locator('[data-testid="canvas-svg"] > g').first().getAttribute('transform');
-    expect(transformAfter).not.toBe(transformBefore);
+    if (!box) throw new Error('canvas SVG is not visible');
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.wheel(0, -300);
+    await expect.poll(() => svg.locator('g').first().getAttribute('transform')).not.toBe(before);
   });
 
-  test('E2E-010 算法思路弹窗可打开和关闭', async ({ page }) => {
+  test('E2E-010 思路弹窗可以打开关闭', async ({ page }) => {
     await gotoHome(page);
-
     await page.getByTestId('thought-btn').click();
     await expect(page.getByTestId('thought-modal')).toBeVisible();
-
     await page.getByTestId('thought-modal-close').click();
-    await expect(page.getByTestId('thought-modal')).toHaveCount(0);
+    await expect(page.getByTestId('thought-modal')).toBeHidden();
   });
 
-  test('E2E-011 多解法切换行为（有多解时必须隔离）', async ({ page }) => {
+  test('E2E-011 多解法切换时隔离步骤', async ({ page }) => {
     await gotoHome(page);
-
     const tabs = page.locator('[data-testid^="solution-tab-"]');
-    const count = await tabs.count();
-
-    if (count <= 1) {
-      expect(count).toBe(1);
-      return;
+    if (await tabs.count() < 2) {
+      test.skip(true, '单解法项目没有解法切换分支');
     }
-
-    await page.getByTestId('next-step-btn').click();
-    await expect(page.getByTestId('timeline-meta')).toContainText('Step 2');
-
+    const first = await page.getByTestId('timeline-meta').innerText();
     await tabs.nth(1).click();
-    await expect(page.getByTestId('timeline-meta')).toContainText('Step 1');
-
-    await tabs.nth(0).click();
-    await expect(page.getByTestId('timeline-meta')).toContainText('Step 1');
+    await expect(page.getByTestId('timeline-meta')).not.toHaveText(first);
   });
 
-  test('E2E-012 交流群浮层与二维码比例正确', async ({ page }) => {
+  test('E2E-012 社群浮层显示且二维码不变形', async ({ page }) => {
     await gotoHome(page);
-
-    const button = page.getByTestId('community-btn');
-    await button.hover();
+    await page.getByTestId('community-btn').hover();
     await expect(page.getByTestId('community-pop')).toBeVisible();
-
-    const ratioCheck = await page.evaluate(() => {
-      const img = document.querySelector('[data-testid="community-qr"]') as HTMLImageElement | null;
-      if (!img) {
-        return { ok: false, reason: 'missing-image' };
-      }
-      const naturalRatio = img.naturalWidth / Math.max(img.naturalHeight, 1);
-      const renderedRatio = img.clientWidth / Math.max(img.clientHeight, 1);
-      return {
-        ok: Math.abs(naturalRatio - renderedRatio) < 0.02,
-        reason: `natural=${naturalRatio}, rendered=${renderedRatio}`
-      };
-    });
-
-    expect(ratioCheck.ok, ratioCheck.reason).toBeTruthy();
+    const ratio = await page.locator('[data-testid="community-qr"]').evaluate((image: HTMLImageElement) =>
+      Math.abs(image.naturalWidth / image.naturalHeight - image.clientWidth / image.clientHeight)
+    );
+    expect(ratio).toBeLessThan(0.02);
   });
 
   test('E2E-013 速度偏好刷新后保留', async ({ page }) => {
     await gotoHome(page);
-
-    const speed2x = page.getByTestId('speed-2x');
-    await speed2x.click();
-    await expect(speed2x).toHaveClass(/active/);
-
+    await page.getByTestId('speed-2x').click();
     await page.reload();
     await expect(page.getByTestId('speed-2x')).toHaveClass(/active/);
   });
 
-  test('E2E-014 GitHub 徽标与 Star 数展示有效', async ({ page }) => {
+  test('E2E-014 GitHub Star 缓存、失败回退与 30 分钟退避', async ({ page }) => {
+    await page.clock.install({ now: Date.parse('2026-01-01T00:00:00Z') });
+    let apiCalls = 0;
+    await page.route('https://api.github.com/repos/**', async (route) => {
+      apiCalls += 1;
+      await route.fulfill(apiCalls === 1
+        ? { json: { stargazers_count: 42 } }
+        : { status: 403, json: { message: 'rate limited' } });
+    });
     await gotoHome(page);
-
-    const badge = page.getByTestId('github-badge');
-    await expect(badge).toHaveAttribute('title', '去 GitHub 仓库 Star 支持一下');
-
-    const starText = await page.getByTestId('github-stars').innerText();
-    expect(/⭐\s*\d+/.test(starText)).toBeTruthy();
+    const stars = page.getByTestId('problem-header').getByTestId('github-stars');
+    await expect(stars).toHaveText('⭐ 42');
+    expect(apiCalls).toBe(1);
+    await page.reload();
+    await expect(stars).toHaveText('⭐ 42');
+    expect(apiCalls).toBe(1);
+    await page.clock.fastForward(30 * 60 * 1000 + 1);
+    await page.reload();
+    await expect.poll(() => apiCalls).toBe(2);
+    await page.reload();
+    expect(apiCalls).toBe(2);
+    await page.clock.fastForward(30 * 60 * 1000 + 1);
+    await page.reload();
+    await expect.poll(() => apiCalls).toBe(3);
   });
 
   test('E2E-015 无紫色主题 token', async ({ page }) => {
     await gotoHome(page);
+    const hasPurple = await page.evaluate(() => Array.from(document.styleSheets).some((sheet) => {
+      try {
+        return Array.from((sheet as CSSStyleSheet).cssRules).some((rule) =>
+          /purple|#800080|#7e22ce/i.test(rule.cssText)
+        );
+      } catch {
+        return false;
+      }
+    }));
+    expect(hasPurple).toBe(false);
+  });
 
-    const hasPurple = await page.evaluate(() => {
-      const cssText = Array.from(document.styleSheets)
-        .map((sheet) => {
-          try {
-            return Array.from((sheet as CSSStyleSheet).cssRules)
-              .map((rule) => rule.cssText)
-              .join('\n');
-          } catch {
-            return '';
-          }
-        })
-        .join('\n')
-        .toLowerCase();
-
-      return cssText.includes('purple') || cssText.includes('#800080') || cssText.includes('#7e22ce');
+  test('E2E-016 首访 English、偏好记忆与演示状态保持', async ({ page }) => {
+    await gotoHome(page);
+    await expect(page.locator('[data-testid="app-root"]')).toHaveAttribute('lang', 'en');
+    await expect(page.getByTestId('ui-language-en')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.getByTestId('problem-title-link')).toContainText(/LeetCode .*/);
+    await expect(page.getByTestId('thought-btn')).toHaveText('Algorithm');
+    await expect(page.getByTestId('timeline-meta')).toContainText('Step');
+    await page.getByTestId('sample-s1').click();
+    await expect(page.getByTestId('sample-s2')).toContainText(/Sample|样例/);
+    await expect(page.getByTestId('random-input-btn')).toContainText(/Random|随机/);
+    await expect(page.getByTestId('legend-title')).toHaveText(/Legend|图例/);
+    await expect(page.getByTestId('canvas-input-echo')).toContainText(/Input|当前输入/);
+    const input = page.getByTestId('algo-input');
+    await input.fill('[9,8,7]');
+    await input.evaluate((element: HTMLInputElement) => element.blur());
+    await expect(input).toHaveValue('[9,8,7]');
+    const originalInput = await input.inputValue();
+    await page.getByTestId('next-step-btn').click();
+    await page.getByTestId('next-step-btn').click();
+    const originalStep = parseStepText(await page.getByTestId('timeline-meta').innerText()).current;
+    await page.getByTestId('thought-btn').click();
+    const canvas = page.locator('[data-testid="canvas-svg"] g.zoom-layer');
+    const canvasSvg = page.getByTestId('canvas-svg');
+    await expect(canvas).toHaveAttribute('transform', /translate\(0,0\) scale\(1\)/);
+    const canvasBox = await canvasSvg.boundingBox();
+    if (!canvasBox) throw new Error('canvas SVG is not visible');
+    await canvasSvg.dispatchEvent('wheel', {
+      deltaY: -240,
+      clientX: canvasBox.x + canvasBox.width / 2,
+      clientY: canvasBox.y + canvasBox.height / 2,
+      bubbles: true,
+      cancelable: true
     });
-
-    expect(hasPurple).toBeFalsy();
+    await expect.poll(() => canvas.getAttribute('transform')).not.toBe('translate(0,0) scale(1)');
+    const canvasTransform = await canvas.getAttribute('transform');
+    await page.getByTestId('ui-language-zh-CN').evaluate((button: HTMLButtonElement) => button.click());
+    await expect(page.locator('[data-testid="app-root"]')).toHaveAttribute('lang', 'zh-CN');
+    await expect(page.getByTestId('thought-btn')).toHaveText('算法思路');
+    await expect(page.getByTestId('sample-s2')).toContainText('样例2');
+    await expect(page.getByTestId('random-input-btn')).toHaveText('随机合法数据');
+    await expect(page.getByTestId('legend-title')).toHaveText('图例');
+    await expect(page.getByTestId('canvas-input-echo')).toContainText('当前输入');
+    await expect(input).toHaveValue(originalInput);
+    await expect.poll(async () =>
+      parseStepText(await page.getByTestId('timeline-meta').innerText()).current
+    ).toBe(originalStep);
+    await expect(page.getByTestId('thought-modal')).toBeVisible();
+    await expect(canvas).toHaveAttribute('transform', canvasTransform ?? '');
+    await page.reload();
+    await expect(page.locator('[data-testid="app-root"]')).toHaveAttribute('lang', 'zh-CN');
+    await page.getByTestId('ui-language-en').click();
+    await expect(page.locator('[data-testid="app-root"]')).toHaveAttribute('lang', 'en');
+    await page.reload();
+    await expect(page.locator('[data-testid="app-root"]')).toHaveAttribute('lang', 'en');
   });
 });

@@ -108,6 +108,38 @@ body {
   z-index: 8;
 }
 
+.problem-header > .github-badge {
+  position: absolute;
+  right: var(--space-3);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.language-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+
+.language-toggle button {
+  border: 0;
+  border-radius: 6px;
+  padding: 4px 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.language-toggle button[aria-pressed='true'] {
+  background: var(--brand);
+  color: #fff;
+}
+
 .thought-btn,
 .github-badge,
 .tab-btn,

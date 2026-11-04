@@ -1,12 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ProblemHeader } from './components/header/ProblemHeader';
-import { GitHubBadge } from './components/header/GitHubBadge';
 import { AlgorithmThoughtModal } from './components/overlay/AlgorithmThoughtModal';
 import { DataInputBar } from './components/input/DataInputBar';
 import { VisualizationCanvas } from './components/canvas/VisualizationCanvas';
 import { CodePanel } from './components/code/CodePanel';
 import { PlaybackControls } from './components/controls/PlaybackControls';
 import { CommunityFloat } from './components/overlay/CommunityFloat';
+import { LanguageToggle } from './components/header/LanguageToggle';
 import { usePlayback } from './features/playback/usePlayback';
 import { createSolutionRegistry } from './features/solutions/solutionRegistry';
 import type { Language, ProblemConfig, ProblemData, SolutionDefinition } from './types';
@@ -20,6 +20,7 @@ import type { Language, ProblemConfig, ProblemData, SolutionDefinition } from '.
 const PROBLEM_CONFIG: ProblemConfig = {
   number: Number('{题号}'),
   title: '{中文标题}',
+  titleEn: '{英文标题}',
   slug: '{slug}',
   leetcodeUrl: 'https://leetcode.cn/problems/{slug}/',
   hot100Url: 'https://fuck-algorithm.github.io/leetcode-hot-100/',
@@ -29,9 +30,28 @@ const PROBLEM_CONFIG: ProblemConfig = {
 const DEFAULT_LANGUAGE: Language = 'java';
 
 function App() {
+  const [locale, setLocale] = useState<'en' | 'zh-CN'>(() => {
+    try {
+      const saved = window.localStorage.getItem('ui-locale');
+      return saved === 'zh-CN' ? 'zh-CN' : 'en';
+    } catch {
+      return 'en';
+    }
+  });
   const [inputData, setInputData] = useState<ProblemData | null>(null);
   const [language, setLanguage] = useState<Language>(DEFAULT_LANGUAGE);
   const [isThoughtOpen, setThoughtOpen] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.lang = locale === 'en' ? 'en' : 'zh-CN';
+    try {
+      window.localStorage.setItem('ui-locale', locale);
+    } catch {
+      // Storage may be disabled; the current page still follows the selected locale.
+    }
+  }, [locale]);
+
+  const t = (english: string, chinese: string) => locale === 'en' ? english : chinese;
 
   const solutions = useMemo(() => createSolutionRegistry(), []);
   const [activeSolutionId, setActiveSolutionId] = useState<string>(solutions[0]?.id ?? '');
@@ -51,29 +71,31 @@ function App() {
   }
 
   return (
-    <div className="app-root" data-testid="app-root">
-      <ProblemHeader config={PROBLEM_CONFIG} />
+    <div className="app-root" data-testid="app-root" lang={locale}>
+      <ProblemHeader config={PROBLEM_CONFIG} locale={locale} />
 
       <div className="top-actions" data-testid="top-actions">
+        <LanguageToggle locale={locale} onChange={setLocale} />
         <button
           className="thought-btn"
           data-testid="thought-btn"
           type="button"
           onClick={() => setThoughtOpen(true)}
         >
-          算法思路
+          {t('Algorithm', '算法思路')}
         </button>
-        <GitHubBadge repoUrl={PROBLEM_CONFIG.githubRepoUrl} />
       </div>
 
       <AlgorithmThoughtModal
         open={isThoughtOpen}
-        title={activeSolution.name}
-        content={activeSolution.thought}
+        title={locale === 'en' ? activeSolution.nameEn ?? activeSolution.name : activeSolution.name}
+        content={locale === 'en' ? activeSolution.thoughtEn ?? activeSolution.thought : activeSolution.thought}
+        locale={locale}
         onClose={() => setThoughtOpen(false)}
       />
 
       <DataInputBar
+        locale={locale}
         samples={activeSolution.samples}
         validator={activeSolution.validateInput}
         randomGenerator={activeSolution.generateRandom}
@@ -86,6 +108,7 @@ function App() {
       <div className="solution-tabs" data-testid="solution-tabs">
         {solutions.map((solution) => (
           <button
+            lang={locale}
             key={solution.id}
             data-testid={`solution-tab-${solution.id}`}
             className={solution.id === activeSolutionId ? 'tab-btn active' : 'tab-btn'}
@@ -95,7 +118,7 @@ function App() {
               playback.reset();
             }}
           >
-            {solution.name}
+            {locale === 'en' ? solution.nameEn ?? solution.name : solution.name}
           </button>
         ))}
       </div>
@@ -103,6 +126,7 @@ function App() {
       <main className="workspace">
         <section className="canvas-section">
           <VisualizationCanvas
+            locale={locale}
             data={inputData}
             step={activeSolution.steps[playback.currentStep]}
             solution={activeSolution}
@@ -112,6 +136,7 @@ function App() {
 
         <aside className="code-section">
           <CodePanel
+            locale={locale}
             language={language}
             onLanguageChange={setLanguage}
             codeArtifacts={activeSolution.codes}
@@ -121,6 +146,7 @@ function App() {
       </main>
 
       <PlaybackControls
+        locale={locale}
         currentStep={playback.currentStep}
         totalSteps={activeSolution.steps.length}
         isPlaying={playback.isPlaying}
@@ -133,7 +159,7 @@ function App() {
         onSeek={playback.seek}
       />
 
-      <CommunityFloat />
+      <CommunityFloat locale={locale} />
     </div>
   );
 }

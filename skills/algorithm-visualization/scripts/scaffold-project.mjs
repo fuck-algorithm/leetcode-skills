@@ -51,7 +51,7 @@ function fail(message) {
 }
 
 function validate(args) {
-  for (const required of ['out', 'number', 'title', 'slug', 'repo']) {
+  for (const required of ['out', 'number', 'title', 'title-en', 'slug', 'repo']) {
     if (!args[required]) {
       fail(`缺少必需参数 --${required}`);
     }
@@ -126,7 +126,7 @@ function replacePlaceholders(targetDir, values) {
 
 function assertNoUnreplacedPlaceholders(targetDir) {
   const codeFiles = ['App.tsx', 'index.html', 'package.json', 'vite.config.ts', 'README.md'];
-  const pattern = /\{(题号|中文标题|slug|github_repo|github_username)\}/;
+  const pattern = /\{(题号|中文标题|英文标题|slug|github_repo|github_username)\}/;
   const leftovers = [];
 
   for (const relative of codeFiles) {
@@ -157,9 +157,11 @@ function main() {
 
   fs.cpSync(TEMPLATE_DIR, targetDir, { recursive: true });
 
+  const resolvedTitleEn = args['title-en'] || args.titleEn || args.slug.replace(/-/g, ' ');
   const values = {
     '{题号}': args.number,
     '{中文标题}': args.title,
+    '{英文标题}': resolvedTitleEn,
     '{slug}': args.slug,
     '{github_repo}': args.repo.replace(/\/$/, ''),
     '{github_username}': args.owner || deriveOwner(args.repo)
@@ -169,7 +171,7 @@ function main() {
   assertNoUnreplacedPlaceholders(targetDir);
 
   console.log(`[scaffold] 已生成项目: ${targetDir}`);
-  console.log(`[scaffold] 题目: LeetCode ${args.number}. ${args.title} (${args.slug})`);
+  console.log(`[scaffold] 题目: LeetCode ${args.number}. ${args.title} / ${resolvedTitleEn} (${args.slug})`);
   console.log(`[scaffold] 替换占位符的文件数: ${changedFiles}`);
   console.log('');
   console.log('下一步:');

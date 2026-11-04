@@ -189,8 +189,8 @@ if (skillMd) {
   if (!skillMd.includes("${CLAUDE_SKILL_DIR}/scripts/scaffold-project.mjs")) {
     fail("SKILL.md 必须通过 ${CLAUDE_SKILL_DIR}/scripts/scaffold-project.mjs 生成项目");
   }
-  if (!/AC-001\s*[~-]\s*AC-023/.test(skillMd) || !skillMd.includes("AC-023")) {
-    fail("SKILL.md 验收范围必须覆盖 AC-001 ~ AC-023");
+  if (!/AC-001\s*[~-]\s*AC-025/.test(skillMd) || !skillMd.includes("AC-023")) {
+    fail("SKILL.md 验收范围必须覆盖 AC-001 ~ AC-025");
   }
   if (!skillMd.includes("references/09-layout-visual-design.md")) {
     fail("SKILL.md 必须引用 references/09-layout-visual-design.md（空间预算与画布优先）");
@@ -372,8 +372,8 @@ if (requireFile(scaffoldFile)) {
 const e2eFile = path.join(TEMPLATE_DIR, "tests/e2e/acceptance.spec.ts");
 if (exists(e2eFile)) {
   const ids = new Set([...read(e2eFile).matchAll(/test\(\s*['"`](E2E-\d{3})/g)].map((m) => m[1]));
-  if (ids.size !== 15) fail(`E2E 用例数应为 15，实际 ${ids.size}`);
-  for (let i = 1; i <= 15; i += 1) {
+  if (ids.size !== 17) fail(`E2E 用例数应为 17，实际 ${ids.size}`);
+  for (let i = 1; i <= 17; i += 1) {
     const id = `E2E-${String(i).padStart(3, "0")}`;
     if (!ids.has(id)) fail(`缺少 E2E 用例 ${id}`);
   }
@@ -385,11 +385,11 @@ if (exists(e2eFile)) {
 const matrixFile = path.join(SKILL_DIR, "references/06-playwright-acceptance-matrix.md");
 if (exists(matrixFile)) {
   const matrix = read(matrixFile);
-  for (let i = 1; i <= 15; i += 1) {
+  for (let i = 1; i <= 17; i += 1) {
     const id = `E2E-${String(i).padStart(3, "0")}`;
     if (!matrix.includes(id)) fail(`验收矩阵缺少 ${id}`);
   }
-  for (let i = 1; i <= 23; i += 1) {
+  for (let i = 1; i <= 25; i += 1) {
     const id = `AC-${String(i).padStart(3, "0")}`;
     if (!matrix.includes(id)) fail(`验收矩阵缺少 ${id}`);
   }
@@ -406,7 +406,9 @@ for (const doc of docsToCheck) {
   const file = path.join(TEMPLATE_DIR, doc);
   if (!exists(file)) continue;
   const text = read(file);
-  if (!text.includes("AC-023")) fail(`${doc} 未覆盖 AC-023`);
+  for (const id of ["AC-023", "AC-024", "AC-025"]) {
+    if (!text.includes(id)) fail(`${doc} 未覆盖 ${id}`);
+  }
 }
 for (const doc of ["docs/QUALITY_GATE.md", "docs/TEST_PLAN.md", "docs/ACCEPTANCE_REPORT_TEMPLATE.md"]) {
   const file = path.join(TEMPLATE_DIR, doc);

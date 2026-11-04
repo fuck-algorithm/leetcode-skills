@@ -6,11 +6,11 @@ function parseArrayInput(raw: string): InputValidationResult {
   try {
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) {
-      return { valid: false, error: '输入必须是 JSON 数组' };
+      return { valid: false, error: { 'zh-CN': '输入必须是 JSON 数组', en: 'Input must be a JSON array' } };
     }
     return { valid: true, parsed };
   } catch {
-    return { valid: false, error: '输入格式错误，请使用合法 JSON' };
+    return { valid: false, error: { 'zh-CN': '输入格式错误，请使用合法 JSON', en: 'Invalid format. Please enter valid JSON.' } };
   }
 }
 

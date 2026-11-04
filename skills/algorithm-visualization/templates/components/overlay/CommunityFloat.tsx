@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-export function CommunityFloat() {
+export function CommunityFloat({ locale }: { locale: 'en' | 'zh-CN' }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -12,7 +12,7 @@ export function CommunityFloat() {
         onMouseEnter={() => setOpen(true)}
         onMouseLeave={() => setOpen(false)}
       >
-        交流群
+        {locale === 'en' ? 'Community' : '交流群'}
       </button>
 
       {open ? (
@@ -24,11 +24,11 @@ export function CommunityFloat() {
         >
           <img
             src="./assets/qrcode-community.png"
-            alt="算法交流群二维码"
+            alt={locale === 'en' ? 'Algorithm community QR code' : '算法交流群二维码'}
             data-testid="community-qr"
             className="community-qr"
           />
-          <p>微信扫码发送“leetcode”加入算法交流群</p>
+          <p>{locale === 'en' ? 'Scan with WeChat and send “leetcode” to join.' : '微信扫码发送“leetcode”加入算法交流群'}</p>
         </div>
       ) : null}
     </div>

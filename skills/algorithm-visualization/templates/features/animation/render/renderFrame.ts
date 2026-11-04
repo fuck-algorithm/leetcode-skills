@@ -15,9 +15,18 @@ export function renderFrame(
   layer: LayerSelection,
   frame: CanvasFrame,
   speed: number,
-  reduced: boolean
+  reduced: boolean,
+  locale: 'en' | 'zh-CN' = 'zh-CN'
 ): void {
-  const nodeById = new Map(frame.nodes.map((node) => [node.id, node]));
+  const visibleFrame = locale === 'en'
+    ? {
+        ...frame,
+        nodes: frame.nodesEn ?? frame.nodes,
+        arrows: frame.arrowsEn ?? frame.arrows,
+        labels: frame.labelsEn ?? frame.labels
+      }
+    : frame;
+  const nodeById = new Map(visibleFrame.nodes.map((node) => [node.id, node]));
   const timing = {
     enterMs: motionDuration(MOTION.enterMs, speed, reduced),
     updateMs: motionDuration(MOTION.updateMs, speed, reduced),
@@ -26,9 +35,9 @@ export function renderFrame(
     reduced
   };
 
-  renderContainers(layer.select<SVGGElement>('.layer-containers'), frame.containers ?? [], timing);
-  renderEdges(layer.select<SVGGElement>('.layer-edges'), frame.edges, nodeById, timing);
-  renderArrows(layer.select<SVGGElement>('.layer-arrows'), frame.arrows, timing);
-  renderNodes(layer.select<SVGGElement>('.layer-nodes'), frame.nodes, timing);
-  renderLabels(layer.select<SVGGElement>('.layer-labels'), frame.labels, nodeById, timing);
+  renderContainers(layer.select<SVGGElement>('.layer-containers'), visibleFrame.containers ?? [], timing);
+  renderEdges(layer.select<SVGGElement>('.layer-edges'), visibleFrame.edges, nodeById, timing);
+  renderArrows(layer.select<SVGGElement>('.layer-arrows'), visibleFrame.arrows, timing, locale);
+  renderNodes(layer.select<SVGGElement>('.layer-nodes'), visibleFrame.nodes, timing, locale);
+  renderLabels(layer.select<SVGGElement>('.layer-labels'), visibleFrame.labels, nodeById, timing, locale);
 }

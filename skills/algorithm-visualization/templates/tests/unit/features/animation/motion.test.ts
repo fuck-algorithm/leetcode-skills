@@ -50,11 +50,17 @@ describe('normalizeNodeStatus', () => {
 describe('resolveLegend', () => {
   it('returns the stable default legend when frame does not declare one', () => {
     expect(resolveLegend(frame([]))).toEqual(DEFAULT_LEGEND);
+    expect(resolveLegend(frame([]), 'en').map((item) => item.label)).toEqual(['Current', 'Comparing', 'Visited', 'Done']);
   });
 
-  it('uses the explicit legend as-is', () => {
+  it('localizes explicit legend status labels', () => {
     const explicit = [{ status: 'current' as const, label: '焦点' }];
-    expect(resolveLegend(frame([], { legend: explicit }))).toEqual(explicit);
+    expect(resolveLegend(frame([], { legend: explicit }))).toEqual([
+      { status: 'current', label: STATUS_LABELS.current }
+    ]);
+    expect(resolveLegend(frame([], { legend: explicit }), 'en')).toEqual([
+      { status: 'current', label: 'Current' }
+    ]);
   });
 
   it('appends path and error only when they are used', () => {
@@ -68,9 +74,14 @@ describe('resolveLegend', () => {
 });
 
 describe('deriveMetrics', () => {
-  it('uses explicit metrics when provided', () => {
+  it('uses explicit metrics when provided and localizes defaults', () => {
     const metrics = [{ label: '已访问', value: 2 }];
     expect(deriveMetrics(frame([], { metrics }))).toEqual(metrics);
+    expect(deriveMetrics(frame([]), 'en')).toEqual([
+      { label: 'Nodes', value: 0 },
+      { label: 'Active', value: 0 },
+      { label: 'Visited', value: 0 }
+    ]);
   });
 
   it('counts current, compare, visited and done as a fallback', () => {
@@ -96,6 +107,7 @@ describe('operationLabel', () => {
   it('returns a readable Chinese label', () => {
     expect(operationLabel('compare')).toBe('比较');
     expect(operationLabel('push')).toBe('入栈');
+    expect(operationLabel('push', 'en')).toBe('Push');
     expect(operationLabel()).toBe('');
   });
 });

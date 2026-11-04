@@ -19,13 +19,13 @@
 | --- | --- | --- | --- |
 | B1 | 一票否决项为 0 |  |  |
 | B2 | lint/type-check/build/test:coverage/test:e2e 全通过 |  |  |
-| B3 | Playwright 必过集合（15 条）100% 通过 |  |  |
-| B4 | AC-001~AC-023 全部通过 |  |  |
+| B3 | Playwright 必过集合（17 条）100% 通过 |  |  |
+| B4 | AC-001~AC-025 全部通过（仅 AC-006 可按条件 N/A） |  |  |
 | B5 | P0/P1 缺陷为 0 |  |  |
 | B6 | Rubric 综合分 >= 80 |  |  |
 | B7 | 证据完整（命令/截图/闭环记录） |  |  |
 
-## AC 逐条验收结果（必须逐项填写）
+## AC 逐条验收结果（必须逐项填写；编号与 checklist 同步）
 
 | AC-ID | 结果 | 证据 | 备注 |
 | --- | --- | --- | --- |
@@ -52,12 +52,28 @@
 | AC-021 |  |  |  |
 | AC-022 |  |  |  |
 | AC-023 |  |  |  |
+| AC-024 |  |  |  |
+| AC-025 |  |  |  |
+
+## 双语覆盖证据
+
+- 首访默认 English 截图：{evidence_path}
+- 简体中文完整 UI 截图：{evidence_path}
+- 中英文切换状态不重置录屏/截图：{evidence_path}
+- README.md / README.zh-CN.md：{evidence_path}
 
 ## 验收轮次记录（Round N）
 
 | Round | 失败项 | 缺陷等级 | 根因 | 修复动作 | 复测结果 | 结论 |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 |  |  |  |  |  |  |
+
+## GitHub 仓库元数据核验
+
+- English description: {description}
+- Topics: {topics}
+- Pages homepage URL: {homepage_url}
+- 核验命令与结果：`gh repo view {owner}/{repo} --json description,repositoryTopics,homepageUrl`
 
 ## 质量评分（Rubric）
 
@@ -72,6 +88,7 @@
 | 多解法可比性 |  |  |
 | 稳定性 |  |  |
 | 工程发布质量 |  |  |
+| 国际化完整度 |  |  |
 | 文档完整性 |  |  |
 
 - Rubric 综合分：{score}

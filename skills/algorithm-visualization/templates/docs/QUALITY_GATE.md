@@ -8,16 +8,18 @@
 
 - B1：一票否决项为 0
 - B2：`npm run lint`、`npm run type-check`、`npm run build`、`npm run test:coverage`、`npm run test:e2e` 全部 exit code = 0
-- B3：Playwright 必过集合（全部 15 条 E2E）100% 通过
-- B4：`ACCEPTANCE_CHECKLIST.md` 中 AC-001~AC-023 全部 PASS（仅 AC-006 可在无多解法时标注 N/A）
+- B3：Playwright 必过集合（全部 17 条 E2E）100% 通过
+- B4：`ACCEPTANCE_CHECKLIST.md` 中 AC-001~AC-025 全部 PASS；仅 AC-006 可在确无多解法时标注 N/A，并写明原因。验收报告需逐项记录全部 AC 和证据
 - B5：P0/P1 缺陷数为 0
 - B6：Rubric 综合分 >= 80
-- B7：证据完整（命令输出、关键截图、缺陷闭环记录）
+- B7：证据完整（命令输出、关键截图、缺陷闭环记录、`gh repo view` 元数据、双语界面与切换状态）
 
 判定规则：
 
 - B1-B7 全部满足：`PASS`
 - 任一 Gate 失败：`FAIL`
+
+AC-023 教学层证据需写入 `docs/ANIMATION_SPEC.md`；AC-024 元数据附 `gh repo view` 输出；AC-025 附双语文案与交互状态证据。
 
 ## 一票否决
 
@@ -47,11 +49,17 @@ npm run test:coverage
 npm run test:e2e
 ```
 
-或统一执行：
+仓库是新建或首次设置元数据时，先运行 `npm run qa:repo`；它依赖已创建的 GitHub 仓库和已认证的 `gh` CLI，验证远端 description/topics/homepage。
+
+或统一执行应用代码门禁：
 
 ```bash
 npm run qa:full
 ```
+
+`qa:full` 不包含依赖 GitHub 登录态的 `qa:repo`；最终 B1-B7 仍要求附上 `qa:repo` 的远端核验结果。
+
+`qa:repo` 用于验证 GitHub description/topics/homepage，需在 GitHub 仓库已创建且 `gh` 已登录（或配置 `GH_TOKEN`）后单独运行；它不包含在 `qa:full` 中。发布顺序为：创建并配置仓库元数据 → `npm run qa:repo` → `npm run qa:full` → 推送触发 Pages workflow。若 workflow 的 `GITHUB_TOKEN` 无法读取仓库元数据，须修正最小必要的仓库权限，不能将其记作应用构建失败。
 
 ## 失败闭环（FAIL 后必须循环）
 

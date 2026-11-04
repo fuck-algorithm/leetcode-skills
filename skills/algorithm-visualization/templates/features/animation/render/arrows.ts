@@ -57,7 +57,11 @@ export function arrowLabelPoint(arrow: CanvasArrow): { x: number; y: number } {
  * 箭头：新增时沿路径生长，同 id 换坐标时只做位置过渡。
  * 文字默认贴在曲线中点上方，可单独偏移避免压住节点。
  */
-export function renderArrows(layer: LayerSelection, arrowsData: CanvasArrow[], timing: RenderTiming): void {
+export function renderArrows(layer: LayerSelection, arrowsData: CanvasArrow[], timing: RenderTiming, locale: 'en' | 'zh-CN' = 'zh-CN'): void {
+  const labelOf = (arrow: CanvasArrow): string => {
+    if (typeof arrow.text === 'string') return arrow.text;
+    return arrow.text?.[locale] ?? '';
+  };
   const join = layer.selectAll<SVGGElement, CanvasArrow>('g.canvas-arrow').data(arrowsData, (arrow) => arrow.id);
 
   const enter = join
@@ -88,8 +92,8 @@ export function renderArrows(layer: LayerSelection, arrowsData: CanvasArrow[], t
     .attr('pathLength', 1);
   const label = arrows
     .select<SVGTextElement>('text.arrow-label')
-    .text((arrow) => arrow.text ?? '')
-    .attr('opacity', (arrow) => (arrow.text ? 1 : 0));
+    .text(labelOf)
+    .attr('opacity', (arrow) => (labelOf(arrow) ? 1 : 0));
 
   arrows
     .attr('class', (arrow) => `canvas-arrow arrow--${arrow.kind ?? 'flow'}`)

@@ -22,16 +22,22 @@ function arrayNodes(currentIndex: number | null, visitedBefore: number): Algorit
   }));
 }
 
-function sumFrame(options: {
+type SumFrameOptions = {
   currentIndex: number | null;
   visitedBefore: number;
   sum: number;
   arrowText?: string;
+  arrowTextEn?: string;
   ansStatus?: 'current' | 'visited' | 'done';
   ansLabel?: string;
   notes: string[];
+  notesEn: string[];
+  labelsEn?: AlgorithmStep['frame']['labels'];
   metrics: { label: string; value: string | number }[];
-}): AlgorithmStep['frame'] {
+  metricsEn: { label: string; value: string | number }[];
+};
+
+function sumFrame(options: SumFrameOptions): AlgorithmStep['frame'] {
   const nodes: AlgorithmStep['frame']['nodes'] = arrayNodes(options.currentIndex, options.visitedBefore);
   const ansNode: AlgorithmStep['frame']['nodes'][number] = {
     id: 'ans',
@@ -48,6 +54,11 @@ function sumFrame(options: {
 
   return {
     nodes: [...nodes, ansNode],
+    nodesEn: [...nodes.map((node) => ({ ...node, label: String(node.label), sublabel: node.badge ? `nums[${node.badge}]` : '' })), {
+      ...ansNode,
+      label: options.ansLabel ?? `ans=${options.sum}`,
+      sublabel: 'Current sum'
+    }],
     edges: [],
     arrows:
       options.arrowText && current
@@ -67,15 +78,20 @@ function sumFrame(options: {
       {
         id: 'ans-caption',
         targetId: 'ans',
-        text: '累加器',
-        detail: '保存当前累计和',
+        text: { 'zh-CN': '累加器', en: 'Accumulator' },
+        detail: { 'zh-CN': '保存当前累计和', en: 'Stores the running total' },
         position: 'top',
         variant: 'callout',
         tone: 'accent'
       }
     ],
-    notes: options.notes,
-    metrics: options.metrics
+    notes: options.notes.map((note, index) => ({ 'zh-CN': note, en: options.notesEn[index] ?? note })),
+    notesEn: options.notesEn,
+    metrics: options.metrics.map((metric, index) => ({
+      label: { 'zh-CN': metric.label, en: options.metricsEn[index]?.label ?? metric.label },
+      value: options.metricsEn[index]?.value ?? metric.value
+    })),
+    metricsEn: options.metricsEn
   };
 }
 
@@ -84,8 +100,11 @@ export function buildSampleSteps(): AlgorithmStep[] {
     {
       id: 0,
       title: '初始化',
+      titleEn: 'Initialize the accumulator',
       description: '创建累计变量 ans，指针准备从数组第一个元素开始。',
+      descriptionEn: 'Create the running total ans and position the pointer at the first array element.',
       narration: '先把累加器置为 0，再从下标 0 开始扫描，保证每一步只做一件事。',
+      narrationEn: 'Set the accumulator to 0 and start scanning at index 0; this frame performs only initialization.',
       operation: 'init',
       binding: {
         anchorIds: ['init'],
@@ -97,18 +116,27 @@ export function buildSampleSteps(): AlgorithmStep[] {
         sum: 0,
         ansStatus: 'current',
         notes: ['数组从左到右扫描'],
+        notesEn: ['Scan the array from left to right.'],
         metrics: [
           { label: '已访问', value: 0 },
           { label: '累计', value: 0 },
           { label: '总数', value: 3 }
+        ],
+        metricsEn: [
+          { label: 'Nodes', value: 4 },
+          { label: 'Active', value: 1 },
+          { label: 'Visited', value: 0 }
         ]
       })
     },
     {
       id: 1,
       title: '读取第一个元素',
+      titleEn: 'Read the first element',
       description: '读取 nums[0] = 1，把它累加到 ans。',
+      descriptionEn: 'Read nums[0] = 1 and add it to ans.',
       narration: '当前元素 1 被读入临时变量 x，随后累加器由 0 变成 1。',
+      narrationEn: 'Read value 1 into x, then increase the accumulator from 0 to 1.',
       operation: 'read',
       binding: {
         anchorIds: ['loop'],
@@ -119,19 +147,29 @@ export function buildSampleSteps(): AlgorithmStep[] {
         visitedBefore: 0,
         sum: 1,
         arrowText: 'x=1',
+        arrowTextEn: 'x=1',
         notes: ['读入的元素用箭头指向累加器'],
+        notesEn: ['The arrow sends the read value to the accumulator.'],
         metrics: [
           { label: '已访问', value: 1 },
           { label: '累计', value: 1 },
           { label: '总数', value: 3 }
+        ],
+        metricsEn: [
+          { label: 'Nodes', value: 4 },
+          { label: 'Active', value: 1 },
+          { label: 'Visited', value: 0 }
         ]
       })
     },
     {
       id: 2,
       title: '读取第二个元素',
+      titleEn: 'Read the second element',
       description: '读取 nums[1] = 2，ans 从 1 增加到 3。',
+      descriptionEn: 'Read nums[1] = 2 and increase ans from 1 to 3.',
       narration: '上一个元素标记为已完成，焦点向右移动一格，确保视线只跟踪一个位置。',
+      narrationEn: 'Mark the previous element done and move focus one position right.',
       operation: 'read',
       binding: {
         anchorIds: ['loop'],
@@ -142,19 +180,29 @@ export function buildSampleSteps(): AlgorithmStep[] {
         visitedBefore: 1,
         sum: 3,
         arrowText: 'x=2',
+        arrowTextEn: 'x=2',
         notes: ['已访问元素保留 done 状态'],
+        notesEn: ['Visited elements retain the done state.'],
         metrics: [
           { label: '已访问', value: 2 },
           { label: '累计', value: 3 },
           { label: '总数', value: 3 }
+        ],
+        metricsEn: [
+          { label: 'Nodes', value: 4 },
+          { label: 'Active', value: 1 },
+          { label: 'Visited', value: 1 }
         ]
       })
     },
     {
       id: 3,
       title: '读取第三个元素',
+      titleEn: 'Read the third element',
       description: '读取 nums[2] = 3，ans 从 3 增加到 6。',
+      descriptionEn: 'Read nums[2] = 3 and increase ans from 3 to 6.',
       narration: '最后一个元素完成累加，数组扫描结束，结果为 6。',
+      narrationEn: 'Add the final element and finish the scan with a total of 6.',
       operation: 'read',
       binding: {
         anchorIds: ['loop'],
@@ -165,19 +213,29 @@ export function buildSampleSteps(): AlgorithmStep[] {
         visitedBefore: 2,
         sum: 6,
         arrowText: 'x=3',
+        arrowTextEn: 'x=3',
         notes: ['最后一个元素也进入 done 轨迹'],
+        notesEn: ['The last element also enters the done trace.'],
         metrics: [
           { label: '已访问', value: 3 },
           { label: '累计', value: 6 },
           { label: '总数', value: 3 }
+        ],
+        metricsEn: [
+          { label: 'Nodes', value: 4 },
+          { label: 'Active', value: 1 },
+          { label: 'Visited', value: 2 }
         ]
       })
     },
     {
       id: 4,
       title: '返回结果',
+      titleEn: 'Return the result',
       description: '返回累加结果 ans = 6。',
+      descriptionEn: 'Return the accumulated result ans = 6.',
       narration: '所有元素访问完毕，返回最终累加值 6，动画停在结果状态。',
+      narrationEn: 'All elements have been visited; return 6 and keep the result state visible.',
       operation: 'return',
       binding: {
         anchorIds: ['return'],
@@ -190,10 +248,16 @@ export function buildSampleSteps(): AlgorithmStep[] {
         ansStatus: 'done',
         ansLabel: 'return 6',
         notes: ['结果节点保持 done 状态'],
+        notesEn: ['The result node remains in the done state.'],
         metrics: [
           { label: '已访问', value: 3 },
           { label: '累计', value: 6 },
           { label: '总数', value: 3 }
+        ],
+        metricsEn: [
+          { label: 'Nodes', value: 4 },
+          { label: 'Active', value: 0 },
+          { label: 'Visited', value: 4 }
         ]
       })
     }

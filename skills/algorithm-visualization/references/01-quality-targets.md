@@ -42,11 +42,13 @@
 满足以下条件才可标记 Done：
 
 1. 功能实现：符合 SKILL.md 中硬约束
-2. 测试通过：`test:coverage` 达标且 Playwright 15 条用例全部通过
+2. 测试通过：`test:coverage` 达标且 Playwright 17 条用例全部通过
 3. 工程通过：lint/type-check/build 全绿
-4. 文档齐全：README + TEST_PLAN + 验收报告
-5. 证据完整：输出命令、截图、结果记录
-6. 模板基线：生成项目后先跑通 `qa:guard`/`test:coverage`/`test:e2e`，再改业务代码
+4. 双语通过：English 默认，简体中文完整；切换语言不重置状态；双语 README 齐全
+5. 仓库元数据通过：英文 description、相关 topics、Pages homepage 均从 GitHub 远端核验
+6. 文档齐全：README + TEST_PLAN + 验收报告
+7. 证据完整：输出命令、截图、结果记录
+8. 模板基线：生成项目后先跑通 `qa:guard`/`test:coverage`/`test:e2e`，再改业务代码
 
 ## 5. 质量回归策略
 

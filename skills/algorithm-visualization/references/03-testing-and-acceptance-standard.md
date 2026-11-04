@@ -22,7 +22,7 @@
 - 输入校验器（合法/非法边界）
 - 随机数据生成器（约束符合）
 - 分镜绑定（anchorId -> code lines）
-- 缓存策略（TTL、fallback）
+- GitHub Star 缓存：成功值（含 0）TTL=1800 秒；过期后请求 API；失败显示 stale 值或 0，并持久化 1800 秒 retry-after；冷却期内跨页面刷新不得请求；缓存和失败退避均必须有固定时钟测试
 
 ### 1.3 组件层（集成）
 
@@ -52,9 +52,9 @@
 通过验收必须满足：
 
 1. P0/P1 缺陷为 0
-2. 核心 e2e 用例通过率 100%
-3. 验收清单 AC-001~AC-023 全部通过或有明确豁免
-4. 最终判定模型 B1-B7 全部通过
+2. `references/06-playwright-acceptance-matrix.md` 列出的全部 17 条 E2E 通过率 100%
+3. 验收清单 AC-001~AC-025 全部通过；仅 AC-006 可在确无多解法时 N/A，并记录原因
+4. 最终判定模型 B1-B7 全部通过（AC-001~AC-025；仅 AC-006 可按条件 N/A）
 5. `npm run test:coverage` 与 `npm run test:e2e` 均 exit code = 0
 
 ## 4. 缺陷分级

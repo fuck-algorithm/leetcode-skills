@@ -593,7 +593,7 @@ const updateMs = reduced ? 0 : 360;
 ```bash
 npm run test:unit        # motion 工具与步骤结构
 npm run test:coverage    # 覆盖率门槛
-npm run test:e2e         # 15 条必过用例（含动效断言）
+npm run test:e2e         # 17 条必过用例（含动效与双语断言）
 npm run qa:full
 ```
 
@@ -619,7 +619,7 @@ npm run qa:full
 - `motionDuration`：reduced motion 返回 0；倍速缩放；下限保护。
 - `solutionRegistry`：步骤 ID 唯一、所有 `edge.from/to`、`label.targetId` 指向存在的节点、`operation` 非空。
 
-### 11.2 E2E 断言（复用 15 条必过集合）
+### 11.2 E2E 断言（复用 17 条必过集合）
 
 - 首屏：`operation-badge`、`step-narration`、`canvas-legend` 可见。
 - 步进：解说文本变化、`data-operation` 变化、存在 `[data-status="current"]` 节点。

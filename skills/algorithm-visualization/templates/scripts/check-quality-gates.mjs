@@ -25,19 +25,31 @@ const requiredDocs = [
 ];
 
 const docRequiredSnippets = {
-  'docs/QUALITY_GATE.md': ['最终判定模型', 'B1', 'B7', '失败闭环', 'AC-001~AC-023'],
-  'docs/TEST_PLAN.md': ['失败分流与回归策略', 'AC-001~AC-023', 'B1-B7', 'test:coverage'],
-  'docs/ACCEPTANCE_CHECKLIST.md': ['AC-001', 'AC-023', '必过规则'],
+  'docs/QUALITY_GATE.md': ['最终判定模型', 'B1', 'B7', '失败闭环', 'AC-001~AC-025', '17 条 E2E', '验收报告需逐项记录', 'qa:repo'],
+  'docs/TEST_PLAN.md': ['失败分流与回归策略', 'AC-001~AC-025', '17 条 E2E', 'B1-B7', 'test:coverage', 'E2E-016', 'E2E-017', '固定时钟', 'AC-024'],
+  'docs/ACCEPTANCE_CHECKLIST.md': ['AC-001', 'AC-006', 'AC-023', 'AC-024', 'AC-025', '1800s', 'English', 'Topics', '必过规则'],
   'docs/ACCEPTANCE_REPORT_TEMPLATE.md': [
     '最终判定模型（B1-B7）',
     '验收轮次记录',
     'AC-023',
+    'AC-024',
+    'AC-025',
+    '17 条',
+    'English',
+    'description',
+    'homepage',
     'PASS',
     'FAIL'
   ],
   'docs/PROGRESSIVE_DELIVERY.md': ['阶段与最终通过关系', 'B1-B7'],
-  'docs/PLAYWRIGHT_CASES.md': ['E2E-001', 'E2E-015', '必过集合'],
+  'docs/PLAYWRIGHT_CASES.md': ['E2E-001', 'E2E-017', '必过集合', '17 条', 'AC-024', 'AC-025'],
+  'README.md': ['Algorithm Visualization', 'README.zh-CN.md'],
+  'package.json': ['"repository"', '{github_repo}'],
+  'README.zh-CN.md': ['算法可视化', 'README.md'],
+  'index.html': ['lang="en"'],
   'docs/ANIMATION_SPEC.md': [
+    'AC-024',
+    'AC-025',
     '运动语法',
     '状态图例',
     '稳定布局',
@@ -290,7 +302,7 @@ if (!fs.existsSync(pkgPath)) {
   fail('缺少 package.json');
 } else {
   const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
-  for (const script of ['test:unit', 'test:coverage', 'test:e2e', 'qa:guard', 'qa:full']) {
+  for (const script of ['test:unit', 'test:coverage', 'test:e2e', 'qa:guard', 'qa:repo', 'qa:full']) {
     if (!pkg.scripts?.[script]) {
       fail(`package.json 缺少脚本: ${script}`);
     }
@@ -304,8 +316,8 @@ if (!fs.existsSync(pkgPath)) {
 }
 
 // 7. 生成项目不允许残留模板占位符
-const placeholderPattern = /\{(题号|中文标题|slug|github_repo|github_username)\}/;
-for (const rel of ['App.tsx', 'index.html', 'package.json', 'vite.config.ts', 'README.md']) {
+const placeholderPattern = /\{(题号|中文标题|英文标题|slug|github_repo|github_username)\}/;
+for (const rel of ['App.tsx', 'index.html', 'package.json', 'vite.config.ts', 'README.md', 'README.zh-CN.md']) {
   const full = path.join(root, rel);
   if (fs.existsSync(full) && placeholderPattern.test(fs.readFileSync(full, 'utf8'))) {
     fail(`${rel} 仍包含未替换的模板占位符（请使用 scaffold-project.mjs 生成项目）`);

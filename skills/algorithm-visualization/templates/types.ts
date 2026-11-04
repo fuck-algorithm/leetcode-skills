@@ -3,6 +3,7 @@ export type Language = 'java' | 'python' | 'go' | 'javascript';
 export interface ProblemConfig {
   number: number;
   title: string;
+  titleEn: string;
   slug: string;
   leetcodeUrl: string;
   hot100Url: string;
@@ -17,12 +18,13 @@ export interface ProblemData {
 export interface InputSample {
   id: string;
   label: string;
+  labelEn?: string;
   value: string;
 }
 
 export interface InputValidationResult {
   valid: boolean;
-  error?: string;
+  error?: LocalizedText;
   parsed?: unknown;
 }
 
@@ -67,14 +69,16 @@ export interface LegendItem {
   label: string;
 }
 
+export type LocalizedText = string | { 'zh-CN': string; en: string };
+
 export interface MetricItem {
-  label: string;
+  label: LocalizedText;
   value: string | number;
 }
 
 export interface CanvasNode {
   id: string;
-  label: string;
+  label: LocalizedText;
   x: number;
   y: number;
   kind?: 'normal' | 'null' | 'highlight';
@@ -82,7 +86,7 @@ export interface CanvasNode {
   /** 节点上方短标记：索引、指针名、深度等（≤ 3 字符） */
   badge?: string;
   /** 节点下方说明：如 `nums[0]`、`已入队`，用于补齐语义 */
-  sublabel?: string;
+  sublabel?: LocalizedText;
   radius?: number;
 }
 
@@ -99,7 +103,7 @@ export interface CanvasArrow {
   id: string;
   from: { x: number; y: number };
   to: { x: number; y: number };
-  text?: string;
+  text?: LocalizedText;
   kind?: 'flow' | 'transfer' | 'return' | 'pointer';
   /** 二次贝塞尔弯曲量；正负决定弯向哪一侧，0 为直线 */
   curve?: number;
@@ -133,9 +137,9 @@ export interface CanvasContainer {
 export interface CanvasLabel {
   id: string;
   targetId: string;
-  text: string;
+  text: LocalizedText;
   /** 第二行说明；用于解释“这个节点/标记是什么” */
-  detail?: string;
+  detail?: LocalizedText;
   position: 'top' | 'bottom' | 'left' | 'right';
   variant?: 'caption' | 'callout' | 'pointer';
   tone?: 'neutral' | 'accent' | 'warning';
@@ -148,21 +152,31 @@ export interface CanvasFrame {
   labels: CanvasLabel[];
   /** 栈/队列等辅助结构容器；普通数组/树/图可省略 */
   containers?: CanvasContainer[];
-  notes: string[];
+  notes: LocalizedText[];
   /** 不填时使用固定四色图例，保证跨步骤稳定 */
   legend?: LegendItem[];
   /** 不填时自动统计节点/进行中/已访问 */
   metrics?: MetricItem[];
+  /** English alternatives for nodes, arrows, and labels; keep IDs and coordinates aligned with the default frame. */
+  nodesEn?: CanvasNode[];
+  arrowsEn?: CanvasArrow[];
+  labelsEn?: CanvasLabel[];
+  notesEn?: string[];
+  /** Complete translated metric labels/values; provide whenever metrics are set. */
+  metricsEn?: MetricItem[];
 }
 
 export interface AlgorithmStep {
   id: number;
   title: string;
+  titleEn?: string;
   description: string;
+  descriptionEn?: string;
   /** 操作徽标，如“比较”“入栈” */
   operation?: StepOperation;
   /** 面向观众的一句话解说，缺省回退到 description */
   narration?: string;
+  narrationEn?: string;
   binding: StepBinding;
   frame: CanvasFrame;
 }
@@ -176,8 +190,11 @@ export interface CodeArtifact {
 export interface SolutionDefinition {
   id: string;
   name: string;
+  nameEn?: string;
   thought: string;
+  thoughtEn?: string;
   samples: InputSample[];
+  samplesEn?: InputSample[];
   codes: Record<Language, CodeArtifact>;
   steps: AlgorithmStep[];
   validateInput: (raw: string) => InputValidationResult;

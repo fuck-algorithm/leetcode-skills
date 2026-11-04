@@ -71,6 +71,12 @@ allowed-tools:
 1. `references/01-quality-targets.md`：质量目标与一票否决项
 2. `references/02-website-requirements-catalog.md`：完整功能需求目录
 3. `references/03-testing-and-acceptance-standard.md`：测试分层与门禁标准
+4. `references/06-playwright-acceptance-matrix.md`：AC 与 E2E 唯一映射、阻断项及证据要求
+
+**优先级与单一事实来源：**
+
+- 本文件定义执行顺序；`references/02` 定义产品要求；`references/06` 定义 AC/E2E 编号与验收映射；生成项目的 `docs/*` 是该项目的填写记录，不得与 skill/reference 冲突。
+- 同一要求不得在多个文件复制不同数字或阈值；改动 AC、E2E ID、TTL、viewport 或门禁时，必须同步更新矩阵、模板、测试和 `scripts/audit-skill.mjs`，并运行 `npm run validate`。
 
 **写 `solutionRegistry` 与画布前必读：**
 
@@ -91,11 +97,12 @@ allowed-tools:
 
 1. **自动获取题目信息**：从用户输入提取题号/slug，先运行 `fetch-leetcode-problem.py`（本地缓存优先）；仅当脚本失败时才使用 WebFetch/GraphQL 兜底。缺失项一次性向用户确认，不要逐条追问。
 2. **明确当前阶段**：确定 M0-M4 阶段（见 `references/05-progressive-delivery-plan.md`）。
-3. **项目骨架初始化**：必须使用脚手架脚本生成，不要手工复制模板：
+3. **准备题目数据**：运行抓题脚本并将其完整 JSON 输出保存为临时 UTF-8 文件；确认文件存在且 JSON 可解析，再从同一份数据传给脚手架 `--description-file`。显式区分抓取失败、文件写入失败和 JSON 解析失败；不要将失败的抓取结果当作有效题面。
+4. **项目骨架初始化**：必须使用脚手架脚本生成，不要手工复制模板：
    ```bash
    node "${CLAUDE_SKILL_DIR}/scripts/scaffold-project.mjs" \
      --out ./leetcode-{题号}-{slug}-visualization \
-     --number {题号} --title "{中文标题}" --slug {slug} \
+     --number {题号} --title "{中文标题}" --title-en "{英文标题}" --slug {slug} \
      --repo "$(git remote get-url origin)"
    ```
    脚本会自动处理 `.gitignore`、`.github/workflows/deploy.yml`、`public/assets/qrcode-community.png` 与全部占位符替换。
@@ -125,7 +132,7 @@ allowed-tools:
 7. **多解法隔离实现**（如适用）：每种解法独立步骤、独立代码映射、独立画布上下文。
 8. **工程化与部署**：lint/type-check/build + GitHub Pages Action。
 9. **Playwright 自测验收**：按验收矩阵执行并留存证据（含 1x 录屏、相邻步骤截图、reduced motion 截图）。
-10. **逐条核对并出报告**：按 AC（含 AC-023）与 Rubric 生成验收结论。
+10. **逐条核对并出报告**：按 AC-001~AC-025 与 Rubric 生成验收结论；仅 AC-006 在无多解法时可 N/A。AC-024 保存 `gh repo view` 输出，AC-025 保存双语及切换状态证据。
 
 未完成第 9、10 步，不得宣称完成。
 
@@ -150,7 +157,7 @@ allowed-tools:
    ```bash
    node "${CLAUDE_SKILL_DIR}/scripts/scaffold-project.mjs" \
      --out ./leetcode-1-two-sum-visualization \
-     --number 1 --title "两数之和" --slug two-sum \
+     --number 1 --title "两数之和" --title-en "Two Sum" --slug two-sum \
      --repo "$(git remote get-url origin)"
    ```
 2. 运行 `npm install`
@@ -200,8 +207,9 @@ allowed-tools:
 ### 阶段 5: 工程化与验收
 
 1. 运行 `npm run qa:full`，全部通过（含覆盖率与 E2E）
-2. 运行 `npm run test:e2e`，15 条 Playwright 用例 100% 通过
-3. 按 B1-B7 验收口径逐项核对
+2. `npm run qa:repo` 验证 GitHub 仓库元数据；若仓库尚未创建或元数据不合格，先按脚手架输出创建/设置，再验证。该命令需要 `gh` 登录或 `GH_TOKEN`。
+3. 运行 `npm run test:e2e`，全部 17 条 Playwright 用例 100% 通过（已包含在 `qa:full` 中；单解法题仅 E2E-011 的多解法断言可跳过）。
+4. 按 B1-B7 验收口径逐项核对
 4. 生成验收报告写入 `docs/ACCEPTANCE_REPORT_TEMPLATE.md`
 
 ---
@@ -212,17 +220,18 @@ allowed-tools:
 
 1. 技术栈必须是 **TypeScript + React + D3.js**。
 2. 页面必须是**单屏产品**，首屏呈现核心信息。
-3. 标题必须是“题号 + 中文标题”，可新标签跳转题目链接。
-4. 左上角必须提供 Hot 100 返回链接（新标签）：
+3. 标题必须同时提供“题号 + 中文标题”和语义一致的英文标题，点击后新标签打开题目链接。
+4. **双语产品体验（Blocking）**：完整提供 English 与简体中文界面，首访默认 English，首屏语言切换器可见；用户选择持久化并在刷新后恢复。覆盖所有可见文案及 aria-label/title；题目原文可保留，但必须提供语义一致的英文翻译。切换语言不得重置输入、步骤、播放、弹窗或画布视图。
+5. 左上角必须提供 Hot 100 返回链接（新标签）：
    `https://fuck-algorithm.github.io/leetcode-hot-100/`
-5. 右上角必须提供 GitHub 徽标与 Star 数，Star 走 GitHub API + IndexedDB 1 小时缓存；请求失败回退旧缓存，无缓存显示 0。
-6. 输入区必须单行紧凑，支持自定义输入、样例、随机合法数据；非法输入不得触发演示更新。
-7. 代码面板必须支持 Java/Python/Go/JavaScript，默认 Java；支持行号、高亮、当前行、变量旁注；语言偏好持久化。
-8. 画布必须支持平移、缩放、默认居中；必须展示状态转移/数据流；空节点（如 null）必须可视化。
-9. 控制面板必须含：上一步、下一步、播放/暂停、重置、速度调节、可拖拽进度条；快捷键 Left/Right/Space/R。
-10. 速度偏好必须持久化。
-11. 若有多解法，必须独立视图容器或独立页面，不得只改文本。
-12. 右下角交流群悬浮球必须可用，hover 显示二维码且保持原始比例；二维码必须位于 `public/assets/qrcode-community.png`，构建后不得 404。
+6. 右上角必须提供 GitHub 徽标与 Star 数，使用 GitHub API + IndexedDB；成功值缓存 1800 秒，`0` 也是有效值。请求失败时显示过期缓存或 `0`，并持久化 1800 秒退避；退避期内跨刷新不请求，期满后可重试。存储不可用时降级为内存缓存，不得阻断页面。
+7. 输入区必须单行紧凑，支持自定义输入、样例、随机合法数据；非法输入不得触发演示更新。
+8. 代码面板必须支持 Java/Python/Go/JavaScript，默认 Java；支持行号、高亮、当前行、变量旁注；编程语言偏好持久化（与 English/简体中文 UI locale 分开管理）。
+9. 画布必须支持平移、缩放、默认居中；必须展示状态转移/数据流；空节点（如 null）必须可视化。
+10. 控制面板必须含：上一步、下一步、播放/暂停、重置、速度调节、可拖拽进度条；快捷键 Left/Right/Space/R。
+12. 速度偏好必须持久化。
+13. 若有多解法，必须独立视图容器或独立页面，不得只改文本；解法名称与讲解必须双语。
+14. 右下角交流群悬浮球必须可用，hover 显示二维码且保持原始比例；二维码必须位于 `public/assets/qrcode-community.png`，构建后不得 404。
 13. 配色必须协调，**禁止紫色系**。
 
 ### 工程与交付
@@ -246,8 +255,9 @@ allowed-tools:
    - `PROGRESSIVE_DELIVERY.md`
    - `PLAYWRIGHT_CASES.md`
    - `ANIMATION_SPEC.md`
-19. README 必须精简为三项：题目标题、一句话说明、线上链接。
-20. 每个新增 `features/` 模块必须配套至少 1 个 `tests/unit/features/**/*.test.ts(x)` 文件。
+19. README 必须精简并双语：根 `README.md` 默认 English，并提供醒目的简体中文链接至 `README.zh-CN.md`；两份 README 各仅包含题目标题、一句话说明、LeetCode 题目链接、线上演示链接。
+20. GitHub 仓库元数据必须设置英文 description（含题号/题目名与 algorithm visualization）、相关 topics（至少 `leetcode`、`algorithm-visualization`，同时保留已有且仍相关 topics）和 Pages homepage URL；交付前用 `gh repo view` 实测核验，不得只根据本地文件推断已设置。
+21. 每个新增 `features/` 模块必须配套至少 1 个 `tests/unit/features/**/*.test.ts(x)` 文件。
 21. 覆盖率必须由 `npm run test:coverage` 实测：lines >= 60%，functions >= 60%，branches >= 50%（统计范围 `features/` 与 `services/`）；未达标需写豁免说明并由审批人签字。
 22. `npm run test:unit`（或 `test:coverage`）必须在本地通过后才能提交；禁止跳过单元测试直接执行 E2E。
 23. 每个解法必须保证 `validateInput` 和 `generateRandom` 输出能通过单元测试断言；`npm run qa:guard` 会检查单元测试中是否覆盖 `validateInput`。
@@ -283,8 +293,8 @@ allowed-tools:
 
 - **B1**：一票否决项为 0
 - **B2**：`lint`、`type-check`、`build`、`test:coverage`、`test:e2e` 全部 exit code = 0
-- **B3**：Playwright 必过集合（全部 15 条 E2E）通过率 100%（见 `references/06-playwright-acceptance-matrix.md`）
-- **B4**：AC-001 ~ AC-023 全通过（N/A 需写豁免依据与审批人）；AC-023 的动效证据见 `docs/ANIMATION_SPEC.md`
+- **B3**：Playwright 必过集合（全部 17 条 E2E）通过率 100%（见 `references/06-playwright-acceptance-matrix.md`）
+- **B4**：`docs/ACCEPTANCE_CHECKLIST.md` 中 AC-001~AC-025 全通过；仅 AC-006 可在确无多解法时标注 N/A，并写明原因；AC-023 的动效证据见 `docs/ANIMATION_SPEC.md`
 - **B5**：P0/P1 缺陷为 0
 - **B6**：Rubric 综合分 >= 80（见 `references/04-acceptance-rubric.md`）
 - **B7**：证据完整（命令输出、关键截图、缺陷闭环记录）
