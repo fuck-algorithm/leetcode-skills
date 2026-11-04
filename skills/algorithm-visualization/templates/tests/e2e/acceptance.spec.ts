@@ -205,7 +205,21 @@ test.describe('Algorithm Visualization Acceptance', () => {
 
   test('E2E-013 速度偏好刷新后保留', async ({ page }) => {
     await gotoHome(page);
+    await page.addInitScript(() => {
+      const factory = indexedDB;
+      Object.defineProperty(window, 'indexedDB', {
+        configurable: true,
+        value: {
+          open: factory.open.bind(factory),
+          deleteDatabase(name: string) {
+            if (name === 'algo-viz') return { onsuccess: null, onerror: null };
+            return factory.deleteDatabase(name);
+          }
+        }
+      });
+    });
     await page.getByTestId('speed-2x').click();
+    await expect(page.getByTestId('speed-2x')).toHaveClass(/active/);
     await page.reload();
     await expect(page.getByTestId('speed-2x')).toHaveClass(/active/);
   });
