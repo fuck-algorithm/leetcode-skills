@@ -1,5 +1,5 @@
 import * as d3 from 'd3';
-import type { CanvasContainer, CanvasLabel, CanvasNode } from '../../../types';
+import type { CanvasContainer, CanvasLabel, CanvasNode, LocalizedText } from '../../../types';
 import { placeLabels, type LabelPlacement } from '../layout';
 import { fadeOutAndRemove } from './common';
 import type { LayerSelection, RenderTiming } from './common';
@@ -16,6 +16,10 @@ export function renderLabels(
   containers: CanvasContainer[] = []
 ): void {
   const valid = labelsData.filter((label) => nodeById.has(label.targetId));
+  const textOf = (text?: LocalizedText) => {
+    if (!text) return '';
+    return typeof text === 'string' ? text : text['zh-CN'];
+  };
   const placements = placeLabels(valid, nodeById, { containers });
   const placementOf = (label: CanvasLabel): LabelPlacement | undefined => placements.get(label.id);
   const position = (label: CanvasLabel) => {

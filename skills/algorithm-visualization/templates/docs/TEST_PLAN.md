@@ -75,7 +75,7 @@
 1. P0/P1 缺陷为 0
 2. `references/06-playwright-acceptance-matrix.md` 列出的全部 17 条 E2E 通过率 100%
 3. 质量门禁命令全部通过
-4. AC-001~AC-024 全部通过（仅 AC-006 可在无多解法时 N/A；AC-023 动效证据见 `docs/ANIMATION_SPEC.md`，AC-024 见 `npm run qa:repo` 输出）
+4. AC-001~AC-025 全部通过（仅 AC-006 可在无多解法时 N/A；AC-023 动效证据见 `docs/ANIMATION_SPEC.md`，AC-024 见 `npm run qa:repo` 输出）
 5. 最终判定模型 B1-B7 全部满足
 
 AC-024 必须记录 `gh repo view` 的实际 JSON 输出；AC-025 必须有首访默认 English、切换后刷新和切换时状态保持的截图或 Playwright 断言。AC-023 的画布证据按 `docs/ANIMATION_SPEC.md` 留存。

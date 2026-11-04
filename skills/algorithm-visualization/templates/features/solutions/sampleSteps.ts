@@ -90,8 +90,7 @@ function sumFrame(options: SumFrameOptions): AlgorithmStep['frame'] {
     metrics: options.metrics.map((metric, index) => ({
       label: { 'zh-CN': metric.label, en: options.metricsEn[index]?.label ?? metric.label },
       value: options.metricsEn[index]?.value ?? metric.value
-    })),
-    metricsEn: options.metricsEn
+    }))
   };
 }
 

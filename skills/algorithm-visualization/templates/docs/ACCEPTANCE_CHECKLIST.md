@@ -28,7 +28,8 @@
 | AC-021 | Vitest 配置完整 | 检查 `package.json` | 包含 `test:unit` script 和 `vitest` devDependency | 任一缺失 |
 | AC-022 | validateInput 有单元测试覆盖 | 检查 `tests/unit/features/solutions/` | 每种解法的 `validateInput` 均有正负向单元测试 | 任一解法缺失测试 |
 | AC-023 | 动效语法与教学层完整 | 以 1x 播放并步进 3 步；检查解说/操作徽标/图例/焦点；检查栈/队列容器、箭头文字与标注；快速切换解法 3 次；开启系统 reduced motion 再播放 | 每步有 `operation` 徽标与独立解说；图例固定可见；每帧唯一 `current`；相邻步骤位置稳定无整屏重绘；栈/队列有槽位/计数/指针/空状态；箭头有语义文字；切帧后无残留 DOM；reduced motion 下无过渡但状态/解说完整 | 缺徽标/解说/图例、每步 `selectAll('*').remove()`、焦点丢失、栈/队列裸节点、无文字箭头、标签遮挡、切换后残留元素或 reduced motion 丢信息 |
-| AC-024 | GitHub 仓库描述与 Topics 合规 | 运行 `npm run qa:repo`（或 `gh repo view <owner>/<repo> --json description,repositoryTopics`） | 描述非空、为英文（无中文字符）且不少于 20 字符；Topics 至少 6 个，并包含 `leetcode`、`algorithm`、`visualization`、`typescript`、`react`、`d3` | 描述缺失或为中文、Topics 数量不足、缺少任一必需标签 |
+| AC-024 | GitHub 仓库描述、Topics 与首页 URL 合规 | 运行 `npm run qa:repo`（或 `gh repo view <owner>/<repo> --json description,repositoryTopics,homepageUrl`） | 描述非空、为英文（无中文字符）且不少于 20 字符；Topics 至少 6 个，并包含 `leetcode`、`algorithm`、`visualization`、`typescript`、`react`、`d3`；主页 URL 指向 GitHub Pages | 描述缺失或为中文、Topics 数量不足、缺少必需标签或主页 URL 无效 |
+| AC-025 | English/简体中文 UI 完整并保留状态 | 无偏好首次打开；核对全部 UI；切换语言并刷新 | 默认 English；语言切换器可见；E2E-016 和 E2E-017 覆盖文案完整、偏好持久化与演示状态不重置 | 缺翻译、默认非 English、切换语言重置输入/步骤/播放/弹窗/画布状态 |
 
 ## 必过规则（Blocking）
 

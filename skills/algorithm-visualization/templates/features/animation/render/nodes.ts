@@ -1,5 +1,5 @@
 import * as d3 from 'd3';
-import type { CanvasNode } from '../../../types';
+import type { CanvasNode, LocalizedText } from '../../../types';
 import { fitNodeLabel } from '../text';
 import { normalizeNodeStatus } from '../motion';
 import { nodeRadius, type LayerSelection, type RenderTiming } from './common';
@@ -118,13 +118,14 @@ export function renderNodes(layer: LayerSelection, nodesData: CanvasNode[], timi
   nodes.each(function (node) {
     const group = d3.select(this);
     const radius = nodeRadius(node);
-    const fitted = fitNodeLabel(node.label, radius);
-    group.attr('aria-label', node.badge ? `${node.label}，${node.badge}` : node.label);
+    const fullLabel = localized(node.label, locale);
+    const fitted = fitNodeLabel(fullLabel, radius);
+    group.attr('aria-label', node.badge ? `${fullLabel}, ${node.badge}` : fullLabel);
     group
       .selectAll<SVGTitleElement, CanvasNode>('title')
       .data([node])
       .join('title')
-      .text(node.label);
+      .text(fullLabel);
     group
       .select<SVGTextElement>('text.node-label')
       .text(fitted.text)

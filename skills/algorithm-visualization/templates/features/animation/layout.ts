@@ -23,7 +23,6 @@ export type LabelPlacement = Size & {
   leader: { x1: number; y1: number; x2: number; y2: number };
 };
 
-const POSITION_ORDER: LabelPosition[] = ['top', 'bottom', 'left', 'right'];
 
 export function nodeRadius(node: Pick<CanvasNode, 'radius'>): number {
   return node.radius ?? NODE_RADIUS;
@@ -66,19 +65,6 @@ export function overlapArea(a: Rect, b: Rect): number {
   return width > 0 && height > 0 ? width * height : 0;
 }
 
-/** 圆与矩形相交时给出一个大于任何同面积矩形重叠的惩罚值。 */
-function circleRectPenalty(rect: Rect, node: CanvasNode): number {
-  const radius = nodeRadius(node);
-  const closestX = clamp(node.x, rect.x, rect.x + rect.width);
-  const closestY = clamp(node.y, rect.y, rect.y + rect.height);
-  const distance = Math.hypot(node.x - closestX, node.y - closestY);
-  if (distance >= radius) {
-    return 0;
-  }
-  const penetration = radius - distance;
-  return 10_000 + penetration * penetration;
-}
-
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }
@@ -111,38 +97,6 @@ export function labelOffset(position: LabelPosition, size: Size, radius: number)
   }
 }
 
-/**
- * 从标签框边缘沿“标签中心 → 节点中心”方向连到节点外沿。
- * 相比按 position 写死上下左右，这种算法在标签被边界钳制或碰撞避让改位后仍然正确。
- */
-function leaderLine(center: Point, size: Size, target: CanvasNode) {
-  const dx = target.x - center.x;
-  const dy = target.y - center.y;
-  const distance = Math.hypot(dx, dy);
-  if (distance < 0.001) {
-    return { x1: 0, y1: 0, x2: 0, y2: 0 };
-  }
-  const ux = dx / distance;
-  const uy = dy / distance;
-  const edgeX = Math.abs(ux) < 0.001 ? Number.POSITIVE_INFINITY : size.width / 2 / Math.abs(ux);
-  const edgeY = Math.abs(uy) < 0.001 ? Number.POSITIVE_INFINITY : size.height / 2 / Math.abs(uy);
-  const startDistance = Math.min(edgeX, edgeY);
-  const endDistance = distance - nodeRadius(target) - 4;
-  if (endDistance <= startDistance) {
-    return {
-      x1: ux * startDistance,
-      y1: uy * startDistance,
-      x2: ux * startDistance,
-      y2: uy * startDistance
-    };
-  }
-  return {
-    x1: ux * startDistance,
-    y1: uy * startDistance,
-    x2: ux * endDistance,
-    y2: uy * endDistance
-  };
-}
 
 export type LabelLayoutOptions = {
   containers?: CanvasContainer[];

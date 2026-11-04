@@ -9,7 +9,8 @@ function characterWidth(char: string): number {
   return /[ᄀ-ᇿ⺀-鿿가-힯豈-﫿＀-￯]/.test(char) ? 1 : 0.6;
 }
 
-export function measureTextWidth(text: string, fontSize: number): number {
+export function measureTextWidth(value: string | { 'zh-CN': string; en: string }, fontSize: number): number {
+  const text = typeof value === 'string' ? value : [value['zh-CN'], value.en].sort((a, b) => measureTextWidth(b, fontSize) - measureTextWidth(a, fontSize))[0];
   let width = 0;
   for (const char of text) {
     width += characterWidth(char) * fontSize;

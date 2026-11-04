@@ -1,7 +1,7 @@
 {
   "name": "leetcode-{题号}-{slug}-visualization",
   "private": true,
-  "description": "Interactive algorithm visualization website for LeetCode {题号} {英文标题}",
+  "description": "{github_description}",
   "repository": {
     "type": "git",
     "url": "{github_repo}"
@@ -23,6 +23,7 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e:install": "playwright install chromium",
     "qa:full": "npm run qa:guard && npm run lint && npm run type-check && npm run build && npm run test:coverage && npm run test:e2e",
+    "qa:full:release": "npm run qa:repo && npm run qa:full",
     "qa:guard": "node scripts/check-quality-gates.mjs",
     "qa:repo": "node scripts/check-repo-metadata.mjs"
   },

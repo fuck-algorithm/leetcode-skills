@@ -95,8 +95,10 @@ test.describe('Algorithm Visualization Acceptance', () => {
     await expect(page.getByTestId('problem-title-link')).toHaveAttribute('target', '_blank');
     await expect(page.getByTestId('hot100-link')).toHaveAttribute('href', /leetcode-hot-100/);
     await expect(page.getByTestId('hot100-link')).toHaveAttribute('target', '_blank');
-    await expect(page.getByTestId('github-badge')).toHaveAttribute('target', '_blank');
-    await expect(page.getByTestId('github-stars')).toContainText(/\d+/);
+    const badge = page.getByTestId('github-badge');
+    await expect(badge).toHaveCount(1);
+    await expect(badge).toHaveAttribute('target', '_blank');
+    await expect(badge.getByTestId('github-stars')).toContainText(/\d+/);
   });
 
   test('E2E-003 非法输入不触发重算，合法输入重算', async ({ page }) => {
@@ -209,6 +211,19 @@ test.describe('Algorithm Visualization Acceptance', () => {
   });
 
   test('E2E-014 GitHub Star 缓存、失败回退与 30 分钟退避', async ({ page }) => {
+    await page.addInitScript(() => {
+      const factory = indexedDB;
+      Object.defineProperty(window, 'indexedDB', {
+        configurable: true,
+        value: {
+          open: factory.open.bind(factory),
+          deleteDatabase(name: string) {
+            if (name === 'algo-viz') return { onsuccess: null, onerror: null };
+            return factory.deleteDatabase(name);
+          }
+        }
+      });
+    });
     await page.clock.install({ now: Date.parse('2026-01-01T00:00:00Z') });
     let apiCalls = 0;
     await page.route('https://api.github.com/repos/**', async (route) => {
