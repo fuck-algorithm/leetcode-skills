@@ -2,12 +2,14 @@ import { useMemo, useState } from 'react';
 import { ProblemHeader } from './components/header/ProblemHeader';
 import { GitHubBadge } from './components/header/GitHubBadge';
 import { AlgorithmThoughtModal } from './components/overlay/AlgorithmThoughtModal';
+import { ProblemDescriptionModal } from './components/overlay/ProblemDescriptionModal';
 import { DataInputBar } from './components/input/DataInputBar';
 import { VisualizationCanvas } from './components/canvas/VisualizationCanvas';
 import { CodePanel } from './components/code/CodePanel';
 import { PlaybackControls } from './components/controls/PlaybackControls';
 import { CommunityFloat } from './components/overlay/CommunityFloat';
 import { usePlayback } from './features/playback/usePlayback';
+import { PROBLEM_CONSTRAINTS, PROBLEM_DESCRIPTION } from './problemText';
 import { createSolutionRegistry } from './features/solutions/solutionRegistry';
 import type { Language, ProblemConfig, ProblemData, SolutionDefinition } from './types';
 
@@ -23,7 +25,10 @@ const PROBLEM_CONFIG: ProblemConfig = {
   slug: '{slug}',
   leetcodeUrl: 'https://leetcode.cn/problems/{slug}/',
   hot100Url: 'https://fuck-algorithm.github.io/leetcode-hot-100/',
-  githubRepoUrl: '{github_repo}'
+  githubRepoUrl: '{github_repo}',
+  /* 题面由 scaffold 注入到 problemText.ts，禁止手工写死或留空 */
+  problemDescription: PROBLEM_DESCRIPTION,
+  constraints: PROBLEM_CONSTRAINTS
 };
 
 const DEFAULT_LANGUAGE: Language = 'java';
@@ -31,7 +36,10 @@ const DEFAULT_LANGUAGE: Language = 'java';
 function App() {
   const [inputData, setInputData] = useState<ProblemData | null>(null);
   const [language, setLanguage] = useState<Language>(DEFAULT_LANGUAGE);
+  const [isCodeOpen, setCodeOpen] = useState(false);
+  const [isInputOpen, setInputOpen] = useState(false);
   const [isThoughtOpen, setThoughtOpen] = useState(false);
+  const [isDescriptionOpen, setDescriptionOpen] = useState(false);
 
   const solutions = useMemo(() => createSolutionRegistry(), []);
   const [activeSolutionId, setActiveSolutionId] = useState<string>(solutions[0]?.id ?? '');
@@ -56,15 +64,39 @@ function App() {
 
       <div className="top-actions" data-testid="top-actions">
         <button
+          className="description-btn"
+          data-testid="problem-desc-btn"
+          type="button"
+          onClick={() => {
+            setThoughtOpen(false);
+            setDescriptionOpen(true);
+          }}
+        >
+          算法题目
+        </button>
+        <button
           className="thought-btn"
           data-testid="thought-btn"
           type="button"
-          onClick={() => setThoughtOpen(true)}
+          onClick={() => {
+            setDescriptionOpen(false);
+            setThoughtOpen(true);
+          }}
         >
           算法思路
         </button>
+        <button type="button" className="thought-btn" data-testid="input-toggle"
+          aria-expanded={isInputOpen} onClick={() => setInputOpen(!isInputOpen)}>数据设置</button>
+        <button type="button" className="thought-btn" data-testid="code-toggle"
+          aria-expanded={isCodeOpen} onClick={() => setCodeOpen(!isCodeOpen)}>代码</button>
         <GitHubBadge repoUrl={PROBLEM_CONFIG.githubRepoUrl} />
       </div>
+
+      <ProblemDescriptionModal
+        open={isDescriptionOpen}
+        config={PROBLEM_CONFIG}
+        onClose={() => setDescriptionOpen(false)}
+      />
 
       <AlgorithmThoughtModal
         open={isThoughtOpen}
@@ -73,6 +105,7 @@ function App() {
         onClose={() => setThoughtOpen(false)}
       />
 
+      <div className={isInputOpen ? "input-drawer open" : "input-drawer"} aria-hidden={!isInputOpen}>
       <DataInputBar
         samples={activeSolution.samples}
         validator={activeSolution.validateInput}
@@ -100,6 +133,8 @@ function App() {
         ))}
       </div>
 
+      </div>
+
       <main className="workspace">
         <section className="canvas-section">
           <VisualizationCanvas
@@ -110,14 +145,15 @@ function App() {
           />
         </section>
 
-        <aside className="code-section">
+        {isCodeOpen && <aside className="code-section" role="dialog" aria-modal="true" aria-label="算法代码">
+          <button type="button" className="close-btn" data-testid="code-close" onClick={() => setCodeOpen(false)}>关闭代码</button>
           <CodePanel
             language={language}
             onLanguageChange={setLanguage}
             codeArtifacts={activeSolution.codes}
             step={activeSolution.steps[playback.currentStep]}
           />
-        </aside>
+        </aside>}
       </main>
 
       <PlaybackControls

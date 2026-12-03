@@ -94,7 +94,7 @@ npm run qa:guard           # 文档、双语 README、配色、布局、动效�
 npm run qa:repo            # GitHub 描述与 Topics（需已登录 gh）
 npm run test:coverage      # Vitest，覆盖率门槛 60/60/50
 npm run test:e2e:install   # 首次运行 Playwright 前安装 Chromium
-npm run test:e2e           # 15 条验收用例
+npm run test:e2e           # 16 条编号验收 + 3 条几何用例
 npm run qa:full            # guard + lint + type-check + build + coverage + e2e
 ```
 
@@ -103,12 +103,22 @@ npm run qa:full            # guard + lint + type-check + build + coverage + e2e
 ```text
 .claude-plugin/               # 插件与 Marketplace 清单
 skills/algorithm-visualization/
-├── SKILL.md                  # 执行规范与强约束
+├── SKILL.md                  # 精简入口与任务阅读路线
 ├── assets/leetcode-problems/ # 精简题号索引 + 缓存清单
-├── references/               # 9 份设计与验收规范
+├── book/                     # 分卷/章节目录与规范正文
+├── references/               # 9 份旧路径导航（不再重复维护正文）
 ├── scripts/                  # 抓题、缓存、脚手架
 └── templates/                # 可直接跑通的项目模板
 scripts/                      # 仓库校验与审计
+```
+
+Skill 采用书籍式组织：**16 卷、机器可读章节目录、自动生成的总目录/分卷目录，以及按任务读取的路线**。从[全书目录](skills/algorithm-visualization/book/README.md)和[架构说明](skills/algorithm-visualization/book/00-foundations/002-architecture.md)开始。标记为 `planned` 的章节只是扩写规划，不代表已有正文。按任务读取相关章节，不要一次加载全书。
+
+```bash
+npm run book:find -- "箭头"
+npm run book:route -- storyboard
+npm run book:check
+npm run test:book
 ```
 
 ## 开发
@@ -121,8 +131,10 @@ npm run validate
 python3 -m unittest discover -s skills/algorithm-visualization/scripts -p 'test_*.py'
 
 # 从模板生成项目
+python3 skills/algorithm-visualization/scripts/fetch-leetcode-problem.py two-sum > /tmp/problem.json
 npm run scaffold -- --out /tmp/demo --number 1 --title "两数之和" \
-  --title-en "Two Sum" --slug two-sum --repo https://github.com/example/demo
+  --title-en "Two Sum" --slug two-sum --description-file /tmp/problem.json \
+  --repo https://github.com/example/demo
 
 # 本地加载插件进行开发
 claude --plugin-dir .

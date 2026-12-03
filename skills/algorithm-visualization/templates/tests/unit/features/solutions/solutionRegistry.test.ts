@@ -23,9 +23,7 @@ describe('createSolutionRegistry', () => {
 
   it('should use unique stable node ids and valid references in every frame', () => {
     const registry = createSolutionRegistry();
-    const sol = registry[0];
-
-    for (const step of sol.steps) {
+    for (const sol of registry) for (const step of sol.steps) {
       const ids = step.frame.nodes.map((node) => node.id);
       expect(new Set(ids).size).toBe(ids.length);
 
@@ -39,6 +37,7 @@ describe('createSolutionRegistry', () => {
       }
       for (const arrow of step.frame.arrows) {
         expect(arrow.id.length).toBeGreaterThan(0);
+        expect(Boolean(arrow.text?.trim()) || arrow.kind === 'pointer').toBe(true);
       }
 
       const focused = step.frame.nodes.filter(
@@ -55,6 +54,48 @@ describe('createSolutionRegistry', () => {
     const reused = sol.steps[1].frame.nodes.filter((node) => first.has(node.id));
 
     expect(reused.length).toBeGreaterThan(0);
+  });
+
+  it('should separate reading from writing the accumulator in the teaching sample', () => {
+    const steps = createSolutionRegistry()[0].steps;
+    const reads = steps.filter((step) => step.operation === 'read');
+    const updates = steps.filter((step) => step.operation === 'update');
+    expect(reads).toHaveLength(3);
+    expect(updates).toHaveLength(3);
+
+    for (const read of reads) {
+      const index = steps.indexOf(read);
+      expect(read.binding.variables.ans).toBe(steps[index - 1].binding.variables.ans);
+      const update = steps[index + 1];
+      expect(update.operation).toBe('update');
+      expect(update.binding.variables.ans).toBe(
+        Number(read.binding.variables.ans) + Number(read.binding.variables.x)
+      );
+      expect(update.frame.arrows.some((arrow) => arrow.kind === 'transfer' && arrow.text)).toBe(true);
+      expect(update.narration).toContain('→');
+    }
+  });
+
+  it('should bind each step to real code anchors and keep snapshots independent', () => {
+    for (const solution of createSolutionRegistry()) {
+      for (const [index, step] of solution.steps.entries()) {
+        expect(step.narration?.trim()).toBeTruthy();
+        expect(step.binding.anchorIds.length).toBeGreaterThan(0);
+        if (index > 0) {
+          expect(step.narration).not.toBe(solution.steps[index - 1].narration);
+          expect(step.frame.nodes[0]).not.toBe(solution.steps[index - 1].frame.nodes[0]);
+        }
+        for (const code of Object.values(solution.codes)) {
+          for (const anchor of step.binding.anchorIds) {
+            expect(code.anchorLineMap[anchor]?.length).toBeGreaterThan(0);
+            for (const line of code.anchorLineMap[anchor]) {
+              expect(line).toBeGreaterThan(0);
+              expect(line).toBeLessThanOrEqual(code.code.split('\n').length);
+            }
+          }
+        }
+      }
+    }
   });
 
   it('should contain all four language code artifacts', () => {

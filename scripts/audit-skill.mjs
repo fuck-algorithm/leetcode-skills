@@ -10,6 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { validateCatalog, renderIndexes } from "../skills/algorithm-visualization/scripts/book.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SKILL_ID = "algorithm-visualization";
@@ -162,7 +163,8 @@ if (manifest) {
 // ---------------------------------------------------------------------------
 // 3. Skill 内部路径引用（插件安装后必须仍然有效）
 // ---------------------------------------------------------------------------
-const skillDocs = [skillMdFile, ...walkFiles(path.join(SKILL_DIR, "references")).filter((f) => f.endsWith(".md"))]
+const skillDocs = [skillMdFile, ...walkFiles(path.join(SKILL_DIR, "references")).filter((f) => f.endsWith(".md")),
+  ...walkFiles(path.join(SKILL_DIR, "book")).filter((f) => f.endsWith(".md"))]
   .filter(exists)
   .map((file) => ({ file, text: read(file) }));
 
@@ -189,8 +191,11 @@ if (skillMd) {
   if (!skillMd.includes("${CLAUDE_SKILL_DIR}/scripts/scaffold-project.mjs")) {
     fail("SKILL.md 必须通过 ${CLAUDE_SKILL_DIR}/scripts/scaffold-project.mjs 生成项目");
   }
-  if (!/AC-001\s*[~-]\s*AC-024/.test(skillMd) || !skillMd.includes("AC-024")) {
-    fail("SKILL.md 验收范围必须覆盖 AC-001 ~ AC-024");
+  if (!/AC-001\s*[~-]\s*AC-025/.test(skillMd) || !skillMd.includes("AC-025")) {
+    fail("SKILL.md 验收范围必须覆盖 AC-001 ~ AC-025");
+  }
+  if (!skillMd.includes("题目描述") || !skillMd.includes("problemText.ts")) {
+    fail("SKILL.md 必须写明题目描述展示要求（problemText.ts 注入与弹层，AC-025）");
   }
   if (!skillMd.includes("README.zh-CN.md") || !skillMd.includes("默认英文")) {
     fail("SKILL.md 必须写明双语 README 且默认英文");
@@ -198,13 +203,69 @@ if (skillMd) {
   if (!skillMd.includes("gh repo edit") || !skillMd.includes("qa:repo")) {
     fail("SKILL.md 必须写明用 gh repo edit 配置描述/Topics，并用 npm run qa:repo 验证");
   }
-  if (!skillMd.includes("references/09-layout-visual-design.md")) {
-    fail("SKILL.md 必须引用 references/09-layout-visual-design.md（空间预算与画布优先）");
+  if (!skillMd.includes("book/README.md") || !skillMd.includes("scripts/book.mjs")) {
+    fail("SKILL.md 必须连接全书目录与按需检索工具");
   }
+  if (skillMd.split("\n").length > 150) fail("SKILL.md 超过 150 行：详细正文应放入书籍章节");
   if (!skillMd.includes("画布优先")) {
     fail("SKILL.md 必须写明画布优先的布局约束");
   }
 }
+
+// 教学可读性要求必须同时出现在入口、详细配方和生成项目分镜中。
+for (const [file, tokens] of [
+  [skillMdFile, ['因果链', '算法题目', '两个独立弹窗']],
+  [path.join(SKILL_DIR, 'book/04-storyboard/003-causal-steps.md'),
+    ['读取不偷偷写入', '先判断，再执行分支']],
+  [path.join(SKILL_DIR, 'book/05-visual-language/003-data-flow.md'), ['箭头不是装饰']],
+  [path.join(SKILL_DIR, 'book/08-algorithms/001-baseline-recipes.md'), ['最低拆步配方']],
+  [path.join(SKILL_DIR, 'book/13-examples/002-two-sum-storyboard.md'), ['两数之和']],
+  [path.join(TEMPLATE_DIR, 'docs/ANIMATION_SPEC.md'),
+    ['画布元素字典', '箭头来源', '教学可读性验收证据']]
+]) {
+  if (!exists(file)) continue;
+  const text = read(file);
+  for (const token of tokens) {
+    if (!text.includes(token)) fail(`${rel(file)} 缺少教学契约：${token}`);
+  }
+  if (/超过 40 步(?:时先做合并|必须先合并)/.test(text)) {
+    fail(`${rel(file)} 不得要求按 40 步上限强制合并教学事件`);
+  }
+}
+
+// 书籍目录是机器可检查的单一来源，兼容导航不得丢失或漂移。
+const catalogFile = path.join(SKILL_DIR, 'book/catalog.json');
+if (requireFile(catalogFile)) {
+  const catalog = readJson(catalogFile);
+  if (catalog) {
+    const bookErrors = validateCatalog(catalog, SKILL_DIR);
+    for (const error of bookErrors) fail(`Book: ${error}`);
+    if (!bookErrors.length) {
+      for (const [relative, expected] of Object.entries(renderIndexes(catalog))) {
+        const file = path.join(SKILL_DIR, relative);
+        if (!exists(file) || read(file) !== expected) fail(`书籍目录未同步：${relative}，运行 npm run book:build`);
+      }
+      const constraintBody = catalog.chapters
+        .filter(chapter => chapter.status === 'ready' && chapter.tags.includes('强约束'))
+        .map(chapter => read(path.join(SKILL_DIR, chapter.path))).join('\n');
+      for (let number = 1; number <= 41; number += 1) {
+        if (!new RegExp(`^${number}\\. `, 'm').test(constraintBody)) fail(`迁移丢失原强约束编号：${number}`);
+      }
+      for (const alias of catalog.legacy) {
+        const navigation = read(path.join(SKILL_DIR, alias.path));
+        for (const id of alias.chapters) {
+          const chapter = catalog.chapters.find(item => item.id === id);
+          if (!navigation.includes(id) || !navigation.includes(chapter.path)) fail(`旧导航缺少章节映射：${alias.path} → ${id}`);
+        }
+      }
+    }
+  }
+}
+
+const ruleFiles = walkFiles(path.join(SKILL_DIR, 'book')).filter(file => file.endsWith('.md') && !file.endsWith('README.md'));
+const detailRuleIds = ruleFiles.flatMap(file => [...read(file).matchAll(/^## (B\d{2}-C\d{3}-R\d{2}) /gm)].map(match => match[1]));
+if (new Set(detailRuleIds).size < 100) fail('动画细节正文必须至少包含100条稳定规则ID，不能只在索引列标题');
+if (detailRuleIds.length !== new Set(detailRuleIds).size) fail('动画细节规则ID重复');
 
 // ---------------------------------------------------------------------------
 // 4. 模板必备文件与门禁脚本
@@ -226,6 +287,8 @@ const requiredTemplateFiles = [
   "scripts/check-quality-gates.mjs",
   "tests/setup.ts",
   "tests/e2e/acceptance.spec.ts",
+  "problemText.ts",
+  "components/overlay/ProblemDescriptionModal.tsx",
   "tests/unit/features/solutions/solutionRegistry.test.ts",
   "tests/unit/services/storage/indexedDbStore.test.ts",
   "tests/unit/components/code/CodePanel.test.tsx",
@@ -234,6 +297,11 @@ const requiredTemplateFiles = [
   "tests/unit/features/animation/structures.test.ts",
   "tests/unit/features/animation/exitCleanup.test.ts",
   "features/animation/motion.ts",
+  "features/animation/coordinates.ts",
+  "features/animation/sceneBounds.ts",
+  "tests/unit/features/animation/coordinates.test.ts",
+  "tests/unit/features/animation/sceneBounds.test.ts",
+  "tests/e2e/canvas-geometry.spec.ts",
   "features/animation/structures.ts",
   "features/animation/render/renderFrame.ts",
   "features/animation/render/common.ts",
@@ -307,6 +375,9 @@ if (exists(gateFile)) {
     "AC-022",
     "AC-023",
     "AC-024",
+    "AC-025",
+    "problemText.ts",
+    "problem-desc-btn",
     "README.zh-CN.md",
     "check-repo-metadata.mjs",
     "qa:repo",
@@ -413,7 +484,7 @@ if (exists(assetDir)) {
 const scaffoldFile = path.join(SKILL_DIR, "scripts", "scaffold-project.mjs");
 if (requireFile(scaffoldFile)) {
   const scaffold = read(scaffoldFile);
-  for (const token of ["{题号}", "{中文标题}", "{英文标题}", "{slug}", "{github_repo}", "{github_username}"]) {
+  for (const token of ["{题号}", "{中文标题}", "{英文标题}", "{slug}", "{github_repo}", "{github_username}", "{题目描述}", "{题目约束}", "--description-file"]) {
     if (!scaffold.includes(token)) fail(`scaffold-project.mjs 未处理占位符 ${token}`);
   }
 }
@@ -421,8 +492,8 @@ if (requireFile(scaffoldFile)) {
 const e2eFile = path.join(TEMPLATE_DIR, "tests/e2e/acceptance.spec.ts");
 if (exists(e2eFile)) {
   const ids = new Set([...read(e2eFile).matchAll(/test\(\s*['"`](E2E-\d{3})/g)].map((m) => m[1]));
-  if (ids.size !== 15) fail(`E2E 用例数应为 15，实际 ${ids.size}`);
-  for (let i = 1; i <= 15; i += 1) {
+  if (ids.size !== 16) fail(`E2E 用例数应为 16，实际 ${ids.size}`);
+  for (let i = 1; i <= 16; i += 1) {
     const id = `E2E-${String(i).padStart(3, "0")}`;
     if (!ids.has(id)) fail(`缺少 E2E 用例 ${id}`);
   }
@@ -431,14 +502,15 @@ if (exists(e2eFile)) {
   }
 }
 
-const matrixFile = path.join(SKILL_DIR, "references/06-playwright-acceptance-matrix.md");
-if (exists(matrixFile)) {
-  const matrix = read(matrixFile);
-  for (let i = 1; i <= 15; i += 1) {
+const matrixFile = path.join(SKILL_DIR, "book/11-testing/008-e2e-matrix.md");
+const acMatrixFile = path.join(SKILL_DIR, "book/11-testing/009-ac-matrix.md");
+if (exists(matrixFile) && exists(acMatrixFile)) {
+  const matrix = read(matrixFile) + read(acMatrixFile);
+  for (let i = 1; i <= 16; i += 1) {
     const id = `E2E-${String(i).padStart(3, "0")}`;
     if (!matrix.includes(id)) fail(`验收矩阵缺少 ${id}`);
   }
-  for (let i = 1; i <= 24; i += 1) {
+  for (let i = 1; i <= 25; i += 1) {
     const id = `AC-${String(i).padStart(3, "0")}`;
     if (!matrix.includes(id)) fail(`验收矩阵缺少 ${id}`);
   }
@@ -457,9 +529,13 @@ for (const doc of docsToCheck) {
   const text = read(file);
   if (!text.includes("AC-023")) fail(`${doc} 未覆盖 AC-023`);
 }
-for (const doc of ["docs/QUALITY_GATE.md", "docs/TEST_PLAN.md", "docs/PLAYWRIGHT_CASES.md", "docs/ACCEPTANCE_REPORT_TEMPLATE.md"]) {
+for (const doc of ["docs/QUALITY_GATE.md", "docs/TEST_PLAN.md", "docs/PLAYWRIGHT_CASES.md", "docs/ACCEPTANCE_REPORT_TEMPLATE.md", "docs/ACCEPTANCE_CHECKLIST.md"]) {
   const file = path.join(TEMPLATE_DIR, doc);
   if (exists(file) && !read(file).includes("AC-024")) fail(`${doc} 未覆盖 AC-024`);
+}
+for (const doc of ["docs/QUALITY_GATE.md", "docs/TEST_PLAN.md", "docs/PLAYWRIGHT_CASES.md", "docs/ACCEPTANCE_REPORT_TEMPLATE.md", "docs/ACCEPTANCE_CHECKLIST.md"]) {
+  const file = path.join(TEMPLATE_DIR, doc);
+  if (exists(file) && !read(file).includes("AC-025")) fail(`${doc} 未覆盖 AC-025`);
 }
 for (const doc of ["docs/QUALITY_GATE.md", "docs/TEST_PLAN.md", "docs/ACCEPTANCE_REPORT_TEMPLATE.md"]) {
   const file = path.join(TEMPLATE_DIR, doc);

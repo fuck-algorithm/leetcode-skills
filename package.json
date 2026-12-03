@@ -1,6 +1,6 @@
 {
   "name": "@fuck-algorithm/skills",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Claude Code plugin for creating interactive algorithm visualization websites for LeetCode problems",
   "main": "index.js",
   "bin": {
@@ -10,7 +10,12 @@
     "install:skills": "node install.js",
     "validate": "node scripts/validate-skills.js && node scripts/audit-skill.mjs",
     "audit": "node scripts/audit-skill.mjs",
-    "scaffold": "node skills/algorithm-visualization/scripts/scaffold-project.mjs"
+    "scaffold": "node skills/algorithm-visualization/scripts/scaffold-project.mjs",
+    "book:check": "node skills/algorithm-visualization/scripts/book.mjs check",
+    "book:build": "node skills/algorithm-visualization/scripts/book.mjs build",
+    "book:find": "node skills/algorithm-visualization/scripts/book.mjs find",
+    "book:route": "node skills/algorithm-visualization/scripts/book.mjs route",
+    "test:book": "node --test skills/algorithm-visualization/scripts/tests/*.test.mjs"
   },
   "files": [
     "skills/",

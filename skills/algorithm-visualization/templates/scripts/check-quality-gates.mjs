@@ -25,8 +25,8 @@ const requiredDocs = [
 ];
 
 const docRequiredSnippets = {
-  'docs/QUALITY_GATE.md': ['最终判定模型', 'B1', 'B7', '失败闭环', 'AC-001~AC-024', 'qa:repo'],
-  'docs/TEST_PLAN.md': ['失败分流与回归策略', 'AC-001~AC-024', 'B1-B7', 'test:coverage', 'qa:repo'],
+  'docs/QUALITY_GATE.md': ['最终判定模型', 'B1', 'B7', '失败闭环', 'AC-001~AC-025', 'qa:repo'],
+  'docs/TEST_PLAN.md': ['失败分流与回归策略', 'AC-001~AC-025', 'B1-B7', 'test:coverage', 'qa:repo'],
   'docs/ACCEPTANCE_CHECKLIST.md': ['AC-001', 'AC-023', 'AC-024', '必过规则'],
   'docs/ACCEPTANCE_REPORT_TEMPLATE.md': [
     '最终判定模型（B1-B7）',
@@ -122,11 +122,11 @@ if (fs.existsSync(cssPath)) {
   if (!/white-space:\s*nowrap/.test(block('.problem-title-link'))) {
     fail('.problem-title-link 必须单行省略（white-space: nowrap），禁止标题换行撑高');
   }
-  if (!block('.workspace').includes('var(--code-panel-width)')) {
-    fail('.workspace 必须用 --code-panel-width 限制代码栏宽度，保证画布 ≥68%');
+  if (!css.includes('.code-section') || !css.includes('.input-drawer')) {
+    fail('必须提供按需代码/输入抽屉，默认实际 SVG 面积须 ≥80%（E2E-001）');
   }
-  if (!block('.workspace').includes('var(--space-2)')) {
-    fail('.workspace 必须使用 var(--space-2) 的紧凑 padding/gap');
+  if (!block('.workspace').includes('var(--space-1)')) {
+    fail('.workspace 必须使用 var(--space-1) 的紧凑 padding/gap');
   }
   if (!block('.canvas-card').includes('height: 100%')) {
     fail('.canvas-card 必须 height: 100%，禁止写死画布高度');
@@ -155,6 +155,9 @@ if (!fs.existsSync(workflowPath)) {
     'npm run lint',
     'npm run type-check',
     'npm run build',
+    'npm run qa:guard',
+    'npm run qa:repo',
+    'GH_TOKEN',
     'actions/configure-pages@v5',
     'actions/upload-pages-artifact@v3',
     'actions/deploy-pages@v4'
@@ -202,14 +205,36 @@ if (unitTestFiles.length > 0) {
   if (!allUnitTestContent.includes('validateInput')) {
     fail('单元测试中没有覆盖 validateInput（AC-022）');
   }
+  if (!allUnitTestContent.includes('generateRandom')) {
+    fail('单元测试中没有覆盖 generateRandom（该函数必须能生成通过 validateInput 的合法数据，见 SKILL 第 23 条）');
+  }
+}
+
+// 5.2.1 第 20 条：每个新增 features/ 模块必须配套至少 1 个单元测试
+if (fs.existsSync(path.join(root, 'features'))) {
+  const featureMods = fs
+    .readdirSync(path.join(root, 'features'), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name);
+  for (const mod of featureMods) {
+    const modTestDir = path.join(root, 'tests', 'unit', 'features', mod);
+    const hasTest =
+      fs.existsSync(modTestDir) &&
+      fs
+        .readdirSync(modTestDir, { recursive: true })
+        .some((file) => typeof file === 'string' && /\.(test|spec)\.tsx?$/.test(file));
+    if (!hasTest) {
+      fail(`features/${mod} 缺少配套单元测试（每个模块至少 1 个 tests/unit/features/${mod}/**/*.test.ts(x)）`);
+    }
+  }
 }
 
 // 5.1 动效与教学层骨架（AC-023）
 const canvasFile = path.join(root, 'components', 'canvas', 'VisualizationCanvas.tsx');
-if (!fs.existsSync(canvasFile)) {
+if (!fs.existsSync(path.join(root, 'components/canvas/VisualizationCanvas.tsx'))) {
   fail('缺少 components/canvas/VisualizationCanvas.tsx（AC-023 动效骨架）');
 } else {
-  const canvas = fs.readFileSync(canvasFile, 'utf8');
+  const canvas = read('components/canvas/VisualizationCanvas.tsx');
   // 渲染器可以内联在画布组件，也可以拆分到 features/animation/render/ 下
   const renderDir = path.join(root, 'features', 'animation', 'render');
   const renderFiles = fs.existsSync(renderDir)
@@ -222,6 +247,7 @@ if (!fs.existsSync(canvasFile)) {
     'data-operation',
     'step-narration',
     'canvas-legend',
+    'canvas-metrics',
     '.layer-containers',
     '.layer-nodes',
     'data-container-kind',
@@ -364,6 +390,90 @@ if (fs.existsSync(readmeEnFile) && fs.existsSync(readmeZhFile)) {
     if (!text.includes('github.io/')) {
       fail(`${name} 缺少 Pages 在线演示链接`);
     }
+  }
+}
+
+// 10.1 题目描述必须作为产品内容展示（AC-025）
+const problemTextFile = path.join(root, 'problemText.ts');
+if (!fs.existsSync(problemTextFile)) {
+  fail('缺少 problemText.ts（题目描述数据，必须由 scaffold-project.mjs --description-file 注入，AC-025）');
+} else {
+  const problemText = read('problemText.ts');
+  for (const token of ['PROBLEM_DESCRIPTION', 'PROBLEM_CONSTRAINTS']) {
+    if (!problemText.includes(token)) {
+      fail(`problemText.ts 缺少导出 ${token}（题面与约束必须可用于展示，AC-025）`);
+    }
+  }
+  if (placeholderPattern.test(problemText)) {
+    fail('problemText.ts 仍包含模板占位符，题目描述没有真正注入（AC-025）');
+  }
+
+  const descMatch = problemText.match(/PROBLEM_DESCRIPTION\s*=\s*(["'`])([\s\S]*?)\1/);
+  if (!descMatch || descMatch[2].trim().length < 40) {
+    fail('problemText.ts 中的 PROBLEM_DESCRIPTION 为空或过短，题目描述不能留空（AC-025）');
+  }
+  const desc = descMatch[2];
+  if (/详见|见题目链接|参见题目页|TODO|待补充/.test(desc)) {
+    fail('PROBLEM_DESCRIPTION 是占位文案，必须写入完整题干（AC-025）');
+  }
+  if (!/示例|输入|输出|Example|Input|Output/.test(desc)) {
+    fail('PROBLEM_DESCRIPTION 缺少示例/输入输出，不是完整题干（AC-025）');
+  }
+
+  // 数组里可能出现 nums[i] 之类带 `]` 的字符串，必须贪到末尾的 `];`
+  const constraintsMatch = problemText.match(/PROBLEM_CONSTRAINTS[\s\S]*?=\s*(\[[\s\S]*\])\s*;/);
+  if (!constraintsMatch) {
+    fail('problemText.ts 缺少 PROBLEM_CONSTRAINTS 数组（AC-025）');
+  } else {
+    let constraints = [];
+    try {
+      constraints = JSON.parse(constraintsMatch[1]);
+    } catch {
+      fail('PROBLEM_CONSTRAINTS 不是合法 JSON 数组（AC-025）');
+    }
+    if (!Array.isArray(constraints) || constraints.length === 0) {
+      fail('PROBLEM_CONSTRAINTS 为空，约束条件必须逐条展示（AC-025）');
+    }
+  }
+}
+
+const descModalFile = path.join(root, 'components', 'overlay', 'ProblemDescriptionModal.tsx');
+if (!fs.existsSync(descModalFile)) {
+  fail('缺少 components/overlay/ProblemDescriptionModal.tsx（题目描述弹层，AC-025）');
+} else {
+  const descModal = fs.readFileSync(descModalFile, 'utf8');
+  for (const token of ['problem-desc-modal', 'problem-desc-text', 'problem-desc-constraints', 'problemDescription']) {
+    if (!descModal.includes(token)) {
+      fail(`ProblemDescriptionModal.tsx 缺少: ${token}（AC-025）`);
+    }
+  }
+}
+
+const appFile = path.join(root, 'App.tsx');
+if (fs.existsSync(appFile)) {
+  const app = read('App.tsx');
+  const problemButton = app.indexOf('data-testid="problem-desc-btn"');
+  const thoughtButton = app.indexOf('data-testid="thought-btn"');
+  if (problemButton < 0 || !app.includes('算法题目')) {
+    fail('App.tsx 未提供“算法题目”入口（data-testid="problem-desc-btn"，AC-025）');
+  }
+  if (thoughtButton < 0 || problemButton >= thoughtButton) {
+    fail('“算法题目”必须位于“算法思路”前面（AC-025，实际空间顺序由 E2E-016 验证）');
+  }
+  for (const token of ['<ProblemDescriptionModal', '<AlgorithmThoughtModal', 'isDescriptionOpen', 'isThoughtOpen']) {
+    if (!app.includes(token)) fail(`两个弹窗必须有独立组件与开关，缺少 ${token}（AC-025）`);
+  }
+}
+
+// 统一坐标与双层镜头：默认面积由 E2E 实测，不用 CSS 字符串冒充几何证明。
+for (const file of ['features/animation/coordinates.ts', 'features/animation/sceneBounds.ts',
+  'tests/unit/features/animation/coordinates.test.ts']) {
+  if (!fs.existsSync(path.join(root, file))) fail(`缺少统一坐标参考实现/测试：${file}`);
+}
+if (fs.existsSync(path.join(root, 'components/canvas/VisualizationCanvas.tsx'))) {
+  const canvasSource = read('components/canvas/VisualizationCanvas.tsx');
+  for (const token of ['fitCamera', 'solutionBounds', 'scene-camera']) {
+    if (!canvasSource.includes(token)) fail(`画布未接入统一坐标：${token}`);
   }
 }
 

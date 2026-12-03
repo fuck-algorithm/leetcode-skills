@@ -224,9 +224,9 @@ describe('renderFrame', () => {
 
     const group = layer.select('g.canvas-node');
     const label = group.select('text.node-label');
-    expect(label.text()).toBe('12345…');
+    expect(label.text()).toBe('1234…');
     expect(label.attr('data-truncated')).toBe('true');
-    expect(label.style('font-size')).toBe('9px');
+    expect(label.style('font-size')).toBe('12px');
     expect(group.select('title').text()).toBe('1234567890');
     expect(group.attr('aria-label')).toBe('1234567890');
   });

@@ -94,7 +94,7 @@ npm run qa:guard           # docs, bilingual README, color, layout, animation ch
 npm run qa:repo            # GitHub description + topics (requires logged-in gh)
 npm run test:coverage      # Vitest with 60/60/50 thresholds
 npm run test:e2e:install   # first Playwright run: install Chromium
-npm run test:e2e           # 15 acceptance checks
+npm run test:e2e           # 16 acceptance + 3 geometry checks
 npm run qa:full            # guard + lint + type-check + build + coverage + e2e
 ```
 
@@ -103,12 +103,22 @@ npm run qa:full            # guard + lint + type-check + build + coverage + e2e
 ```text
 .claude-plugin/               # plugin and marketplace manifests
 skills/algorithm-visualization/
-├── SKILL.md                  # execution spec and blocking constraints
+├── SKILL.md                  # compact entry and reading routes
 ├── assets/leetcode-problems/ # slim problem index + cache manifest
-├── references/               # 9 design and acceptance guides
+├── book/                     # volume/chapter catalog and normative content
+├── references/               # 9 legacy navigation pages (no duplicate bodies)
 ├── scripts/                  # fetch, cache, scaffold
 └── templates/                # runnable project baseline
 scripts/                      # repository validation and audit
+```
+
+The skill is organized as a book: **16 volumes, a machine-readable chapter catalog, generated tables of contents, and task-specific reading routes**. Start with the [book contents](skills/algorithm-visualization/book/README.md) and [architecture](skills/algorithm-visualization/book/00-foundations/002-architecture.md). Chapters marked `planned` are a roadmap, not completed specifications. Read only the chapters needed for the task, not the whole book.
+
+```bash
+npm run book:find -- "data-flow"
+npm run book:route -- storyboard
+npm run book:check
+npm run test:book
 ```
 
 ## Development
@@ -121,8 +131,10 @@ npm run validate
 python3 -m unittest discover -s skills/algorithm-visualization/scripts -p 'test_*.py'
 
 # Scaffold a project from the templates
+python3 skills/algorithm-visualization/scripts/fetch-leetcode-problem.py two-sum > /tmp/problem.json
 npm run scaffold -- --out /tmp/demo --number 1 --title "Two Sum" \
-  --title-en "Two Sum" --slug two-sum --repo https://github.com/example/demo
+  --title-en "Two Sum" --slug two-sum --description-file /tmp/problem.json \
+  --repo https://github.com/example/demo
 
 # Load the plugin locally while developing
 claude --plugin-dir .

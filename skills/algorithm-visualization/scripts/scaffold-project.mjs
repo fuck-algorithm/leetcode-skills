@@ -52,9 +52,15 @@ function fail(message) {
 }
 
 function validate(args) {
-  for (const required of ['out', 'number', 'title', 'slug', 'repo']) {
+  for (const required of ['out', 'number', 'title', 'slug', 'repo', 'description-file']) {
     if (!args[required]) {
-      fail(`缺少必需参数 --${required}`);
+      fail(
+        required === 'description-file'
+          ? '缺少必需参数 --description-file：题面不可留空（AC-025）。\n' +
+              '先运行 python3 "${CLAUDE_SKILL_DIR}/scripts/fetch-leetcode-problem.py" {slug_or_number} > /tmp/problem.json，' +
+              '再把该 JSON 传给 --description-file。'
+          : `缺少必需参数 --${required}`
+      );
     }
   }
 
@@ -86,6 +92,33 @@ function deriveEnglishTitle(slug) {
     .filter(Boolean)
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
+}
+
+/**
+ * 读取 fetch-leetcode-problem.py 输出的题目数据 JSON（含 description / constraints）。
+ * 题面必须完整：这是生成项目唯一允许的题目描述来源，拒绝占位文案（AC-025）。
+ */
+function loadProblemText(descriptionFile) {
+  let payload;
+  try {
+    payload = JSON.parse(fs.readFileSync(path.resolve(descriptionFile), 'utf8'));
+  } catch {
+    fail(`--description-file 不是合法 JSON 文件: ${descriptionFile}`);
+  }
+  if (payload && typeof payload === 'object' && payload.error) {
+    fail(`题目数据文件包含错误: ${payload.error}（请先解决抓取失败后再 scaffold）`);
+  }
+  const description = typeof payload?.description === 'string' ? payload.description.trim() : '';
+  if (description.length < 40) {
+    fail('题目描述为空或过短，禁止用占位文案生成项目（AC-025）');
+  }
+  const constraints = Array.isArray(payload?.constraints)
+    ? payload.constraints.filter((item) => typeof item === 'string' && item.trim().length > 0)
+    : [];
+  if (constraints.length === 0) {
+    fail('题目数据缺少 constraints，无法展示约束条件（AC-025）');
+  }
+  return { description, constraints };
 }
 
 function ensureEmptyTarget(targetDir) {
@@ -140,8 +173,8 @@ function replacePlaceholders(targetDir, values) {
 }
 
 function assertNoUnreplacedPlaceholders(targetDir) {
-  const codeFiles = ['App.tsx', 'index.html', 'package.json', 'vite.config.ts', 'README.md', 'README.zh-CN.md'];
-  const pattern = /\{(题号|中文标题|英文标题|slug|github_repo|github_username)\}/;
+  const codeFiles = ['App.tsx', 'problemText.ts', 'index.html', 'package.json', 'vite.config.ts', 'README.md', 'README.zh-CN.md'];
+  const pattern = /\{(题号|中文标题|英文标题|slug|github_repo|github_username|题目描述|题目约束)\}/;
   const leftovers = [];
 
   for (const relative of codeFiles) {
@@ -174,13 +207,16 @@ function main() {
 
   const owner = deriveOwner(args.repo);
   const repoName = deriveRepoName(args.repo);
+  const problemText = loadProblemText(args['description-file']);
   const values = {
     '{题号}': args.number,
     '{中文标题}': args.title,
     '{英文标题}': args['title-en'] || deriveEnglishTitle(args.slug),
     '{slug}': args.slug,
     '{github_repo}': args.repo.replace(/\/$/, ''),
-    '{github_username}': args.owner || owner
+    '{github_username}': args.owner || owner,
+    '{题目描述}': JSON.stringify(problemText.description),
+    '{题目约束}': JSON.stringify(problemText.constraints)
   };
 
   const changedFiles = replacePlaceholders(targetDir, values);

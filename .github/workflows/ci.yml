@@ -23,6 +23,9 @@ jobs:
       - name: Audit plugin, docs and template consistency
         run: node scripts/audit-skill.mjs
 
+      - name: Test book catalog, search and reading routes
+        run: npm run test:book
+
       - name: Test LeetCode text normalization
         run: python3 -m unittest discover -s skills/algorithm-visualization/scripts -p 'test_*.py'
 
@@ -37,6 +40,18 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Prepare problem data fixture
+        run: |
+          cat > "$RUNNER_TEMP/two-sum.json" <<'JSON'
+          {
+            "number": 1,
+            "title_cn": "两数之和",
+            "title_en": "Two Sum",
+            "description": "给定一个整数数组 nums 和一个整数目标值 target，请你在该数组中找出和为目标值 target 的那两个整数，并返回它们的数组下标。\n\n示例 1：\n输入：nums = [2,7,11,15], target = 9\n输出：[0,1]\n解释：因为 nums[0] + nums[1] == 9，返回 [0,1]。",
+            "constraints": ["2 <= nums.length <= 10^4", "-10^9 <= nums[i] <= 10^9"]
+          }
+          JSON
+
       - name: Scaffold a project from templates
         run: |
           node skills/algorithm-visualization/scripts/scaffold-project.mjs \
@@ -45,6 +60,7 @@ jobs:
             --title "两数之和" \
             --title-en "Two Sum" \
             --slug two-sum \
+            --description-file "$RUNNER_TEMP/two-sum.json" \
             --repo https://github.com/example/visualization-smoke
 
       - name: Install dependencies

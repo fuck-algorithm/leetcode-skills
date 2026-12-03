@@ -8,8 +8,8 @@
 
 - B1：一票否决项为 0
 - B2：`npm run lint`、`npm run type-check`、`npm run build`、`npm run test:coverage`、`npm run test:e2e` 全部 exit code = 0
-- B3：Playwright 必过集合（全部 15 条 E2E）100% 通过
-- B4：`ACCEPTANCE_CHECKLIST.md` 中 AC-001~AC-024 全部 PASS（仅 AC-006 可在无多解法时标注 N/A；AC-023 动效证据见 `docs/ANIMATION_SPEC.md`，AC-024 证据见 `npm run qa:repo` 输出）
+- B3：Playwright 必过集合（16 条编号验收 + 3 条几何 E2E）100% 通过
+- B4：`ACCEPTANCE_CHECKLIST.md` 中 AC-001~AC-025 全部 PASS（仅 AC-006 可在无多解法时标注 N/A；AC-023 动效证据见 `docs/ANIMATION_SPEC.md`，AC-024 证据见 `npm run qa:repo` 输出，AC-025 证据见 `problemText.ts` 与 E2E-016）
 - B5：P0/P1 缺陷数为 0
 - B6：Rubric 综合分 >= 80
 - B7：证据完整（命令输出、关键截图、缺陷闭环记录）
@@ -32,8 +32,9 @@
 7. 交流群二维码缺失或构建后 404
 8. 画布每步整屏重建（`selectAll('*').remove()`）导致闪烁/跳变
 9. 缺少步骤操作徽标、解说或固定图例
-10. 空间分配失衡：1366×768 下画布卡片 <62% 视口高、SVG <50%，或顶部栏 >52px、页面外层存在 20px 以上无信息留白、控制栏堆成多行（E2E-001 实测）
+10. 空间分配失衡：默认实际SVG面积 <80% 视口面积（1366/1920任一档），或顶部栏 >52px、页面外层存在 20px 以上无信息留白、控制栏堆成多行（E2E-001 实测）
 11. README 不是英文默认的双语版本，或 GitHub 仓库缺少英文描述 / 必需 Topics（AC-018、AC-024）
+12. 页面没有题目描述入口，或题面为空、被截断、只写“见题目链接”（AC-025）
 
 ## 强制命令
 

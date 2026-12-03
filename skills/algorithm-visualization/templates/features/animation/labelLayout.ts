@@ -54,13 +54,13 @@ function leaderLine(center: Point, size: Size, target: CanvasNode) {
   };
 }
 
-function candidatesFor(label: CanvasLabel, target: CanvasNode, size: Size) {
+function candidatesFor(label: CanvasLabel, target: CanvasNode, size: Size, bounds?: Rect) {
   const preferred = label.position;
   const order = [preferred, ...POSITION_ORDER.filter((position) => position !== preferred)];
   return order.map((position) => {
     const offset = labelOffset(position, size, nodeRadius(target));
     return {
-      center: clampLabelCenter({ x: target.x + offset.x, y: target.y + offset.y }, size),
+      center: clampLabelCenter({ x: target.x + offset.x, y: target.y + offset.y }, size, bounds),
       position
     };
   });
@@ -91,6 +91,7 @@ function candidateScore(
 
 export type LabelLayoutOptions = {
   containers?: CanvasContainer[];
+  bounds?: Rect;
   /** 碰撞惩罚之外，给首选方向保留的轻微偏好分。 */
   positionBias?: number;
 };
@@ -115,7 +116,7 @@ export function placeLabels(
 
     const size = measureLabel(label);
     let best: { center: Point; position: LabelPosition; score: number } | null = null;
-    for (const [rank, candidate] of candidatesFor(label, target, size).entries()) {
+    for (const [rank, candidate] of candidatesFor(label, target, size, options.bounds).entries()) {
       const score = candidateScore(
         candidate.center,
         size,

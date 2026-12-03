@@ -42,6 +42,8 @@ const OPERATION_LABELS: Record<StepOperation, string> = {
   init: '初始化',
   read: '读取',
   compare: '比较',
+  calculate: '计算',
+  update: '更新',
   swap: '交换',
   move: '移动',
   insert: '插入',

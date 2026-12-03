@@ -4,7 +4,6 @@ import {
   CANVAS_HEIGHT,
   CANVAS_WIDTH,
   clampLabelCenter,
-  fitNodeLabel,
   labelOffset,
   measureLabel,
   placeLabels,
@@ -48,6 +47,14 @@ describe('标签尺寸与几何', () => {
 });
 
 describe('placeLabels', () => {
+  it('负坐标/大世界场景使用传入边界，不被钳回旧1200x720', () => {
+    const nodes = new Map([['a', node('a', -200, 900)]]);
+    const placement = placeLabels([label('l', 'a')], nodes,
+      { bounds: { x: -500, y: 700, width: 600, height: 500 } }).get('l')!;
+    expect(placement.x).toBe(-200);
+    expect(placement.y).toBeGreaterThan(700);
+    expect(placement.y).toBeLessThan(900);
+  });
   it('无冲突时使用首选方向，并按尺寸留出间距', () => {
     const nodes = new Map([['a', node('a', 600, 400)]]);
     const placements = placeLabels([label('l', 'a', { text: '当前节点' })], nodes);

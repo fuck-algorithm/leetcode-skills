@@ -32,7 +32,7 @@
   --space-3: 12px;
   --space-4: 16px;
   --header-height: 44px;
-  --footer-height: 48px;
+  --footer-height: 40px;
   --code-panel-width: clamp(320px, 24vw, 400px);
   --radius-card: 10px;
   --radius-control: 8px;
@@ -59,9 +59,8 @@ body {
 .app-root {
   height: 100%;
   display: grid;
-  /* 5 个在流内子元素：header / 输入栏 / 解法页签 / workspace / 控制栏；
-     顶部操作、弹窗与社群浮球均为 fixed/absolute，不占网格行。 */
-  grid-template-rows: auto auto auto 1fr auto;
+  /* 默认三行：header / 画布工作区 / 控制栏；输入与代码按需抽屉。 */
+  grid-template-rows: 44px minmax(0, 1fr) 40px;
 }
 
 .problem-header {
@@ -86,9 +85,10 @@ body {
   white-space: nowrap;
 }
 
-/* 标题只占一行；空间优先给画布，长标题省略而不是换行撑高头部 */
+/* 标题只占一行；空间优先给画布，长标题省略而不是换行撑高头部。
+   右上角题目、思路、数据、代码和GitHub同一行，预留空间。 */
 .problem-title-link {
-  max-width: calc(100% - 380px);
+  max-width: calc(100% - 760px);
   color: var(--text);
   font-weight: 700;
   text-decoration: none;
@@ -108,6 +108,7 @@ body {
   z-index: 8;
 }
 
+.description-btn,
 .thought-btn,
 .github-badge,
 .tab-btn,
@@ -126,6 +127,7 @@ body {
   line-height: 1.3;
 }
 
+.description-btn:hover,
 .thought-btn:hover,
 .github-badge:hover,
 .tab-btn:hover,
@@ -203,10 +205,10 @@ body {
 .workspace {
   min-height: 0;
   display: grid;
-  /* 画布是主视觉：去掉多余留白，代码栏宽度限制在 320–400px */
-  grid-template-columns: minmax(0, 1fr) var(--code-panel-width);
+  /* 默认画布铺满工作区；代码栏按需作为抽屉，不常驻挤压绘图区。 */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
-  padding: var(--space-2);
+  padding: var(--space-1);
 }
 
 .canvas-section,
@@ -217,7 +219,8 @@ body {
 .canvas-card {
   height: 100%;
   display: grid;
-  grid-template-rows: auto 1fr auto auto auto;
+  position: relative;
+  grid-template-rows: minmax(0, 1fr) 28px 20px;
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   background: var(--surface);
@@ -225,11 +228,17 @@ body {
 }
 
 .canvas-title {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  background: #ffffffdd;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  padding: 5px 10px;
+  padding: 2px 8px;
   border-bottom: 1px solid var(--line);
   font-size: 12px;
   line-height: 1.3;
@@ -343,7 +352,7 @@ body {
 
 .canvas-node .node-label {
   fill: #0f1f1b;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 600;
   pointer-events: none;
   transition: fill 240ms ease;
@@ -674,6 +683,7 @@ body {
 }
 
 .canvas-input-echo {
+  display: none;
   padding: 0 10px 4px;
   overflow: hidden;
   color: var(--muted);
@@ -841,7 +851,8 @@ body {
   place-items: center;
 }
 
-.thought-modal {
+.thought-modal,
+.problem-desc-modal {
   width: min(820px, calc(100vw - 40px));
   max-height: min(80vh, 680px);
   overflow: auto;
@@ -850,7 +861,8 @@ body {
   background: var(--surface);
 }
 
-.thought-header {
+.thought-header,
+.problem-desc-header {
   position: sticky;
   top: 0;
   z-index: 2;
@@ -869,6 +881,42 @@ body {
   white-space: pre-wrap;
   line-height: 1.6;
   color: var(--text);
+}
+
+/* --- 题目描述弹层 ---------------------------------------------------- */
+.problem-desc-header h3 {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.problem-desc-content {
+  padding: 12px;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.problem-desc-text {
+  margin: 0 0 12px;
+  white-space: pre-wrap;
+}
+
+.problem-desc-section h4 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--brand-strong);
+}
+
+.problem-desc-section ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.problem-desc-section li {
+  margin-bottom: 4px;
+  font-family: 'JetBrains Mono', 'Fira Code', 'Menlo', monospace;
+  font-size: 12px;
 }
 
 .community-float {
@@ -920,11 +968,11 @@ body {
   color: var(--muted);
 }
 
-/* 窄屏：代码面板降到画布下方，限高 180–240px；控制栏允许换成两行 */
+/* 小屏保持按需抽屉，不常驻第二行代码。 */
 @media (max-width: 1100px) {
   .workspace {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) clamp(180px, 22vh, 240px);
+    grid-template-rows: minmax(0, 1fr);
   }
 
   .code-section {
@@ -962,3 +1010,32 @@ body {
     animation: none !important;
   }
 }
+
+/* Canvas-first: actual default SVG area >= 80% at 1366x768, ~85% at 1080p. */
+.input-drawer { display: none; }
+.input-drawer.open {
+  display: block;
+  position: fixed;
+  top: 44px;
+  left: 4px;
+  right: 4px;
+  z-index: 20;
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 12px #12211d22;
+}
+.code-section {
+  position: fixed;
+  z-index: 25;
+  right: 4px;
+  top: 48px;
+  bottom: 44px;
+  width: min(var(--code-panel-width), calc(100vw - 8px));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  box-shadow: 0 4px 12px #12211d33;
+}
+.canvas-caption { padding: 2px 8px; }
+.canvas-notes { display: none; } /* notes are supplementary; narration remains visible */
+.playback-footer { padding: 2px 12px; }
+.arrow-label { font-size: 14px; }
+.community-float { bottom: 48px; }

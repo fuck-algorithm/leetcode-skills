@@ -6,72 +6,52 @@ export function buildSampleCodes(): Record<Language, CodeArtifact> {
       language: 'java',
       code: `class Solution {
     public int solve(int[] nums) {
-        // anchor:init
         int ans = 0;
-        // anchor:loop
-        for (int x : nums) ans += x;
-        // anchor:return
+        for (int i = 0; i < nums.length; i++) {
+            int x = nums[i];
+            ans += x;
+        }
         return ans;
     }
 }`,
-      anchorLineMap: {
-        init: [3, 4],
-        loop: [5],
-        return: [6]
-      }
+      anchorLineMap: { init: [3], loop: [4], read: [5], update: [6], return: [8] }
     },
     python: {
       language: 'python',
       code: `class Solution:
     def solve(self, nums):
-        # anchor:init
         ans = 0
-        # anchor:loop
-        for x in nums:
+        i = 0
+        while i < len(nums):
+            x = nums[i]
             ans += x
-        # anchor:return
+            i += 1
         return ans`,
-      anchorLineMap: {
-        init: [3, 4],
-        loop: [5, 6],
-        return: [8]
-      }
+      anchorLineMap: { init: [3, 4], loop: [5, 8], read: [6], update: [7], return: [9] }
     },
     go: {
       language: 'go',
       code: `func solve(nums []int) int {
-    // anchor:init
     ans := 0
-    // anchor:loop
-    for _, x := range nums {
+    for i := 0; i < len(nums); i++ {
+        x := nums[i]
         ans += x
     }
-    // anchor:return
     return ans
 }`,
-      anchorLineMap: {
-        init: [2, 3],
-        loop: [4, 5, 6],
-        return: [8]
-      }
+      anchorLineMap: { init: [2], loop: [3], read: [4], update: [5], return: [7] }
     },
     javascript: {
       language: 'javascript',
       code: `function solve(nums) {
-  // anchor:init
   let ans = 0;
-  // anchor:loop
-  for (const x of nums) {
+  for (let i = 0; i < nums.length; i++) {
+    const x = nums[i];
     ans += x;
   }
-  // anchor:return
   return ans;
 }`,
-      anchorLineMap: {
-        init: [2, 3],
-        loop: [4, 5, 6],
-        return: [8]
-      }
+      anchorLineMap: { init: [2], loop: [3], read: [4], update: [5], return: [7] }
     }
   };
 }

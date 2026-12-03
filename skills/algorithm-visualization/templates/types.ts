@@ -7,6 +7,9 @@ export interface ProblemConfig {
   leetcodeUrl: string;
   hot100Url: string;
   githubRepoUrl: string;
+  /** 完整题面（含示例），由 scaffold 从抓取结果注入 */
+  problemDescription: string;
+  constraints: string[];
 }
 
 export interface ProblemData {
@@ -48,6 +51,8 @@ export type StepOperation =
   | 'init'
   | 'read'
   | 'compare'
+  | 'calculate'
+  | 'update'
   | 'swap'
   | 'move'
   | 'insert'
@@ -142,6 +147,8 @@ export interface CanvasLabel {
 }
 
 export interface CanvasFrame {
+  /** World-space label layout region; default 1200x720 for legacy scenes. */
+  layoutBounds?: { x: number; y: number; width: number; height: number };
   nodes: CanvasNode[];
   edges: CanvasEdge[];
   arrows: CanvasArrow[];

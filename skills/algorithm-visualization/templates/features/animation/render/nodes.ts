@@ -114,7 +114,7 @@ export function renderNodes(layer: LayerSelection, nodesData: CanvasNode[], timi
   nodes.each(function (node) {
     const group = d3.select(this);
     const radius = nodeRadius(node);
-    const fitted = fitNodeLabel(node.label, radius);
+    const fitted = fitNodeLabel(node.label, radius, 16, 12);
     group.attr('aria-label', node.badge ? `${node.label}，${node.badge}` : node.label);
     group
       .selectAll<SVGTitleElement, CanvasNode>('title')

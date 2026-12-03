@@ -48,7 +48,8 @@ skills/
 └── algorithm-visualization/    # Main skill for LeetCode visualization
     ├── SKILL.md                # Skill definition and execution spec
     ├── assets/                 # slim problem index + cache manifest (problems fetched on demand from a GitHub Release)
-    ├── references/             # 9 detailed reference docs (08 = motion, 09 = layout)
+    ├── book/                   # canonical volume/chapter content, catalog.json and generated indexes
+    ├── references/             # 9 compatibility navigation pages (no duplicate normative bodies)
     ├── scripts/                # fetch/build-cache/leetcode_text/scaffold-project
     └── templates/              # Runnable project templates
         ├── App.tsx, main.tsx   # React app templates
@@ -91,8 +92,9 @@ node scripts/validate-skills.js
 npm run audit
 
 # Scaffold a real project from templates (used by CI smoke test)
+python3 skills/algorithm-visualization/scripts/fetch-leetcode-problem.py two-sum > /tmp/problem.json
 npm run scaffold -- --out /tmp/demo --number 1 --title "两数之和" \
-  --slug two-sum --repo https://github.com/example/demo
+  --slug two-sum --description-file /tmp/problem.json --repo https://github.com/example/demo
 
 # Development install to target project (legacy fallback)
 node install.js [target-project-path]
@@ -176,6 +178,7 @@ Cache reads are normalized by `scripts/leetcode_text.py`: HTML entities are deco
 3. **TDD Required**: Unit tests before implementation (`tests/unit/`)
 4. **Coverage Thresholds**: lines >= 60%, functions >= 60%, branches >= 50%
 5. **Required Docs** (in `docs/`): QUALITY_GATE.md, TEST_PLAN.md, ACCEPTANCE_CHECKLIST.md, ACCEPTANCE_REPORT_TEMPLATE.md, PROGRESSIVE_DELIVERY.md, PLAYWRIGHT_CASES.md, ANIMATION_SPEC.md
+5.6. **Problem Statement**: full problem statement + constraints are scaffold-injected into `problemText.ts` and shown via the header “算法题目” modal (AC-025, E2E-016)
 6. **Animation Model**: semantic `AlgorithmStep.operation` + `narration`, stable node IDs, keyed D3 joins/transitions (no full redraw), fixed status legend, motion tokens in `features/animation/motion.ts`, reduced-motion fallback; enforced by AC-023 and `qa:guard`
 7. **Deployment**: GitHub Actions at `.github/workflows/deploy.yml` running guard, repo metadata, lint, type-check, build, coverage, E2E, then deploy-pages; `VITE_APP_BASE` derives the repo subpath
 8. **Repository Presentation**: `README.md` is English (default) and `README.zh-CN.md` is Simplified Chinese, linked both ways with matching structure; the GitHub repo has an English description and at least the topics `leetcode`, `algorithm`, `visualization`, `typescript`, `react`, `d3` (AC-024, `npm run qa:repo`)
@@ -188,7 +191,7 @@ Projects are evaluated on B1-B7 criteria:
 - B1: No veto items
 - B2: lint/type-check/build/test:coverage/test:e2e all pass (exit 0)
 - B3: Playwright blocking suite 100%
-- B4: AC-001 ~ AC-024 all pass
+- B4: AC-001 ~ AC-025 all pass
 - B5: No P0/P1 defects
 - B6: Rubric score >= 80
 - B7: Evidence complete
@@ -202,10 +205,28 @@ Final state: `PASS` or `FAIL` only. Any B failure means FAIL.
 ## Important Files
 
 - `skills-manifest.json` - Central registry of all skills
-- `skills/algorithm-visualization/SKILL.md` - Main execution spec with 35 blocking constraints
-- `skills/algorithm-visualization/references/08-animation-motion-design.md` - Motion grammar, per-structure recipes, D3 implementation path
-- `skills/algorithm-visualization/references/09-layout-visual-design.md` - Canvas-first space budget, spacing scale, compact header/controls, responsive rules
-- `skills/algorithm-visualization/references/` - 9 detailed specification documents
+- `skills/algorithm-visualization/SKILL.md` - Compact entry and task routes; detailed 1–41 constraints live in the responsible book chapters
+- `skills/algorithm-visualization/book/README.md` - Generated book table of contents (volumes → chapters), ready/planned status and reading routes
+- `skills/algorithm-visualization/book/catalog.json` - Single source for chapter IDs, metadata, prerequisites, routes and legacy mappings
+- `skills/algorithm-visualization/references/` - 9 legacy navigation pages with old-section → new-chapter mappings
 - `skills/algorithm-visualization/scripts/scaffold-project.mjs` - Deterministic template-to-project generator (mandatory flow)
 - `skills/algorithm-visualization/assets/leetcode-problems/` - Slim problem index + cache manifest; full problem data is downloaded from the `problem-cache-v1` release
-- `.github/workflows/ci.yml` - Validates manifests/vendor paths and smoke-tests a scaffolded project (guard/lint/type-check/build/coverage/15 E2E)
+- `.github/workflows/ci.yml` - Validates manifests/vendor paths and smoke-tests a scaffolded project (guard/lint/type-check/build/coverage/16 E2E)
+
+## Book Architecture and Maintenance
+
+The skill is a progressively loaded book, not a monolithic prompt. Canonical normative bodies live under `skills/algorithm-visualization/book/<volume>/<chapter>.md`; `SKILL.md` stays at most 150 lines. Read the book's reading protocol and authoring chapters before reorganizing it. Preserve existing work and rule semantics when splitting documents.
+
+- Stable IDs use `Bxx-Cyyy`; never renumber/reuse existing IDs. `ready` chapters have real paths; `planned` chapters have null paths and are roadmap metadata only.
+- `book/catalog.json` is the directory source of truth. Edit it and chapter bodies, then run `npm run book:build`; do not hand-edit generated `book/**/README.md` files.
+- `npm run book:find -- "keyword"` searches metadata only; `npm run book:route -- storyboard` expands prerequisites without loading the whole book.
+- `npm run book:check` validates paths, IDs, prerequisites/cycles, route status, local links, orphan files and generated index drift. `npm run test:book` runs its regression tests. `npm run audit` also enforces book integrity.
+- Chapters target 80–250 lines and must split above 350; do not pad short, focused chapters. Keep one canonical home for each rule and link it elsewhere.
+- Old reference paths remain navigation only. Keep their mapping in catalog. New in-skill commands must use `${CLAUDE_SKILL_DIR}`; use relative Markdown links between book files.
+- Large-scale growth should add real chapters and task routes, not hundreds of empty Markdown placeholders or eager whole-book reads. Avoid bundling large media/generated datasets in the plugin.
+
+### Canvas area and coordinate baseline
+
+Default playback uses a full-width canvas with code and input/solution controls in opt-in drawers. Actual SVG area / browser viewport area must be >=80% at 1366x768 and 1920x1080 (target 85–90%+), not just 80% height. Do not restore a permanent 320–400px code column. `features/animation/coordinates.ts` and `sceneBounds.ts` own world/viewport conversions and stable full-solution camera bounds; outer user zoom and inner scene camera must not write the same transform. Use `layoutBounds` for label regions outside the legacy 1200x720 world area.
+
+The additional `canvas-geometry.spec.ts` contains 3 blocking geometry tests alongside the 16 numbered acceptance tests. The book's `B15-C003` indexes 100 detailed animation rules; inspect relevant chapters, not the whole rule collection at once.

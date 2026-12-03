@@ -26,12 +26,13 @@ test.describe('Algorithm Visualization Acceptance', () => {
     await gotoHome(page);
 
     await expect(page.getByTestId('problem-header')).toBeVisible();
-    await expect(page.getByTestId('data-input-bar')).toBeVisible();
+    await expect(page.getByTestId('input-toggle')).toBeVisible();
     await expect(page.getByTestId('visualization-canvas')).toBeVisible();
     await expect(page.getByTestId('step-narration')).toBeVisible();
     await expect(page.getByTestId('canvas-legend')).toBeVisible();
     await expect(page.getByTestId('operation-badge')).toBeVisible();
-    await expect(page.getByTestId('code-panel')).toBeVisible();
+    await expect(page.getByTestId('code-toggle')).toBeVisible();
+    await expect(page.getByTestId('code-panel')).toHaveCount(0);
     await expect(page.getByTestId('playback-controls')).toBeVisible();
 
     // 空间预算：画布优先。1920×1080 与 1366×768 都必须成立。
@@ -57,13 +58,14 @@ test.describe('Algorithm Visualization Acceptance', () => {
           canvasHeightRatio: (canvas?.height ?? 0) / window.innerHeight,
           svgHeightRatio: (svg?.height ?? 0) / window.innerHeight,
           canvasWidthShare: (canvas?.width ?? 0) / ((canvas?.width ?? 0) + (code?.width ?? 0)),
+          svgAreaRatio: (svg?.width ?? 0) * (svg?.height ?? 0) / (window.innerWidth * window.innerHeight),
           scrollHeight: document.documentElement.scrollHeight
         };
       });
 
     const viewports = [
-      { width: 1920, height: 1080, chrome: 0.22, canvas: 0.76, svg: 0.66, share: 0.7 },
-      { width: 1366, height: 768, chrome: 0.26, canvas: 0.62, svg: 0.5, share: 0.68 }
+      { width: 1920, height: 1080, chrome: 0.12, canvas: 0.9, svg: 0.8, share: 0.98 },
+      { width: 1366, height: 768, chrome: 0.12, canvas: 0.86, svg: 0.8, share: 0.98 }
     ];
 
     for (const viewport of viewports) {
@@ -76,6 +78,7 @@ test.describe('Algorithm Visualization Acceptance', () => {
       expect(layout.headerHeight, `${tag} 顶部标题栏过高`).toBeLessThanOrEqual(52);
       expect(layout.chromeRatio, `${tag} 非画布区域占比过高`).toBeLessThanOrEqual(viewport.chrome + 0.005);
       expect(layout.canvasHeightRatio, `${tag} 画布高度占比不足`).toBeGreaterThanOrEqual(viewport.canvas);
+      expect(layout.svgAreaRatio, `${tag} 实际 SVG 面积不足 80%`).toBeGreaterThanOrEqual(0.8);
       expect(layout.svgHeightRatio, `${tag} 绘图区高度占比不足`).toBeGreaterThanOrEqual(viewport.svg);
       expect(layout.canvasWidthShare, `${tag} 画布宽度占比不足`).toBeGreaterThanOrEqual(viewport.share);
     }
@@ -98,6 +101,7 @@ test.describe('Algorithm Visualization Acceptance', () => {
 
   test('E2E-003 输入合法性：非法不重算，合法触发更新', async ({ page }) => {
     await gotoHome(page);
+    await page.getByTestId('input-toggle').click();
 
     const meta = page.getByTestId('timeline-meta');
     const before = await meta.innerText();
@@ -121,6 +125,7 @@ test.describe('Algorithm Visualization Acceptance', () => {
 
   test('E2E-004 样例按钮与随机数据可用', async ({ page }) => {
     await gotoHome(page);
+    await page.getByTestId('input-toggle').click();
 
     const input = page.getByTestId('algo-input');
     const echo = page.getByTestId('canvas-input-echo');
@@ -139,17 +144,20 @@ test.describe('Algorithm Visualization Acceptance', () => {
 
   test('E2E-005 语言切换与刷新记忆', async ({ page }) => {
     await gotoHome(page);
+    await page.getByTestId('code-toggle').click();
 
     const pythonBtn = page.getByTestId('language-python');
     await pythonBtn.click();
     await expect(pythonBtn).toHaveClass(/active/);
 
     await page.reload();
+    await page.getByTestId('code-toggle').click();
     await expect(page.getByTestId('language-python')).toHaveClass(/active/);
   });
 
   test('E2E-006 代码高亮与变量旁注随步骤变化', async ({ page }) => {
     await gotoHome(page);
+    await page.getByTestId('code-toggle').click();
 
     const activeLines = page.locator('.code-line.active');
     const watch = page.getByTestId('variable-watch');
@@ -157,6 +165,7 @@ test.describe('Algorithm Visualization Acceptance', () => {
     const operation = page.getByTestId('operation-badge');
 
     const activeBefore = await activeLines.count();
+    const activeTextBefore = await activeLines.allTextContents();
     const watchBefore = await watch.innerText();
     const narrationBefore = await narration.innerText();
     const operationBefore = await operation.getAttribute('data-operation');
@@ -174,7 +183,8 @@ test.describe('Algorithm Visualization Acceptance', () => {
     const narrationAfter = await narration.innerText();
     expect(activeAfter).toBeGreaterThan(0);
     // 允许题目自定义变量名与高亮行数，只要求“切换步骤后有可见同步变化”。
-    expect(watchAfter !== watchBefore || activeAfter !== activeBefore).toBeTruthy();
+    expect(watchAfter !== watchBefore ||
+      JSON.stringify(await activeLines.allTextContents()) !== JSON.stringify(activeTextBefore)).toBeTruthy();
     // 每一步都必须有独立解说与操作徽标，且画布仍保留一个当前焦点。
     expect(narrationAfter).not.toBe(narrationBefore);
     expect(await operation.getAttribute('data-operation')).toBeTruthy();
@@ -219,7 +229,7 @@ test.describe('Algorithm Visualization Acceptance', () => {
     await page.mouse.up();
 
     const step = parseStepText(await page.getByTestId('timeline-meta').innerText());
-    expect(step.current).toBeGreaterThanOrEqual(Math.max(2, step.total - 1));
+    expect(step.current).toBe(Math.round(0.85 * (step.total - 1)) + 1);
   });
 
   test('E2E-009 画布支持缩放与平移', async ({ page }) => {
@@ -251,6 +261,7 @@ test.describe('Algorithm Visualization Acceptance', () => {
 
     await page.getByTestId('thought-btn').click();
     await expect(page.getByTestId('thought-modal')).toBeVisible();
+    await expect(page.getByTestId('problem-desc-modal')).toHaveCount(0);
 
     await page.getByTestId('thought-modal-close').click();
     await expect(page.getByTestId('thought-modal')).toHaveCount(0);
@@ -258,6 +269,7 @@ test.describe('Algorithm Visualization Acceptance', () => {
 
   test('E2E-011 多解法切换行为（有多解时必须隔离）', async ({ page }) => {
     await gotoHome(page);
+    await page.getByTestId('input-toggle').click();
 
     const tabs = page.locator('[data-testid^="solution-tab-"]');
     const count = await tabs.count();
@@ -342,5 +354,50 @@ test.describe('Algorithm Visualization Acceptance', () => {
     });
 
     expect(hasPurple).toBeFalsy();
+  });
+
+  test('E2E-016 题目描述完整展示且可关闭', async ({ page }) => {
+    await gotoHome(page);
+
+    const trigger = page.getByTestId('problem-desc-btn');
+    await expect(trigger).toBeVisible();
+    await expect(trigger).toHaveText('算法题目');
+    const problemBox = await trigger.boundingBox();
+    const thoughtBox = await page.getByTestId('thought-btn').boundingBox();
+    expect(problemBox).not.toBeNull();
+    expect(thoughtBox).not.toBeNull();
+    expect(problemBox!.x + problemBox!.width).toBeLessThanOrEqual(thoughtBox!.x);
+    expect(Math.abs(problemBox!.y - thoughtBox!.y)).toBeLessThan(4);
+    await trigger.click();
+
+    const modal = page.getByTestId('problem-desc-modal');
+    await expect(modal).toBeVisible();
+    await expect(page.getByTestId('thought-modal')).toHaveCount(0);
+
+    // 正文必须是完整题干：足够长、不是“见题目链接”式占位，且带示例/输入输出。
+    const body = (await page.getByTestId('problem-desc-text').innerText()).trim();
+    expect(body.length, '题目描述过短，疑似占位文案').toBeGreaterThanOrEqual(40);
+    expect(body, '题目描述不能只写“见题目链接”').not.toMatch(/详见|见题目|题目链接/);
+    expect(body, '题目描述必须包含示例/输入输出').toMatch(/示例|输入|输出|Example|Input|Output/);
+
+    const constraints = page.getByTestId('problem-desc-constraints');
+    await expect(constraints).toBeVisible();
+    expect(await constraints.locator('li').count(), '约束条件必须逐条列出').toBeGreaterThan(0);
+
+    await page.getByTestId('problem-desc-close').click();
+    await expect(modal).toHaveCount(0);
+
+    // 两个入口展示独立内容，来回打开不得串层或保留另一个弹窗。
+    await page.getByTestId('thought-btn').click();
+    await expect(page.getByTestId('thought-modal')).toBeVisible();
+    await expect(modal).toHaveCount(0);
+    await expect(page.getByTestId('thought-modal').locator('.problem-desc-text')).toHaveCount(0);
+    await page.getByTestId('thought-modal-close').click();
+    await trigger.click();
+    await expect(modal).toBeVisible();
+    await modal.click();
+    await expect(modal).toBeVisible();
+    await page.getByTestId('problem-desc-mask').click({ position: { x: 4, y: 4 } });
+    await expect(modal).toHaveCount(0);
   });
 });

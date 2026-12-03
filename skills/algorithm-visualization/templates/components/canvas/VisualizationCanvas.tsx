@@ -8,6 +8,8 @@ import {
   resolveLegend
 } from '../../features/animation/motion';
 import { renderFrame } from '../../features/animation/render/renderFrame';
+import { fitCamera } from '../../features/animation/coordinates';
+import { solutionBounds } from '../../features/animation/sceneBounds';
 
 type Props = {
   data: ProblemData | null;
@@ -15,27 +17,6 @@ type Props = {
   solution: SolutionDefinition;
   speed?: number;
 };
-
-const WIDTH = 1200;
-const HEIGHT = 720;
-const BASE_RATIO = WIDTH / HEIGHT;
-
-/**
- * 逻辑画布固定 1200×720；viewBox 按容器比例扩展，避免 preserveAspectRatio
- * 产生上下/左右黑边，把画布容器的空间真正交给绘图区。
- */
-function viewBoxFor(width: number, height: number): string {
-  if (!width || !height) {
-    return `0 0 ${WIDTH} ${HEIGHT}`;
-  }
-  const ratio = width / height;
-  if (ratio >= BASE_RATIO) {
-    const viewWidth = HEIGHT * ratio;
-    return `${(WIDTH - viewWidth) / 2} 0 ${viewWidth} ${HEIGHT}`;
-  }
-  const viewHeight = WIDTH / ratio;
-  return `0 ${(HEIGHT - viewHeight) / 2} ${WIDTH} ${viewHeight}`;
-}
 
 const MARKERS = [
   { id: 'flow-arrow', color: '#2f9e7d' },
@@ -46,8 +27,14 @@ const MARKERS = [
 
 export function VisualizationCanvas({ data, step, solution, speed = 1 }: Props) {
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const sceneRef = useRef<SVGGElement | null>(null);
   const zoomLayerRef = useRef<SVGGElement | null>(null);
-  const [viewBox, setViewBox] = useState(`0 0 ${WIDTH} ${HEIGHT}`);
+  const [viewport, setViewport] = useState({ width: 1200, height: 720 });
+  const bounds = useMemo(() => solutionBounds(solution.steps.map(item => item.frame)), [solution]);
+  const camera = useMemo(() => {
+    const fitted = fitCamera(bounds, { width: viewport.width, height: viewport.height - 28 }, 24);
+    return { ...fitted, y: fitted.y + 28 };
+  }, [bounds, viewport]);
 
   const summary = useMemo(
     () => `${solution.name} - Step ${step.id + 1}: ${step.title}`,
@@ -65,7 +52,7 @@ export function VisualizationCanvas({ data, step, solution, speed = 1 }: Props) 
     }
     const update = () => {
       const rect = svg.getBoundingClientRect();
-      setViewBox(viewBoxFor(rect.width, rect.height));
+      if (rect.width > 48 && rect.height > 48) setViewport({ width: rect.width, height: rect.height });
     };
     update();
     const observer = new ResizeObserver(update);
@@ -87,15 +74,16 @@ export function VisualizationCanvas({ data, step, solution, speed = 1 }: Props) 
 
     svg.call(zoom as never);
     svg.call(zoom.transform as never, d3.zoomIdentity);
-  }, []);
+    return () => { svg.on('.zoom', null); };
+  }, [solution.id]);
 
   useEffect(() => {
-    if (!zoomLayerRef.current) {
+    if (!sceneRef.current) {
       return;
     }
 
     renderFrame(
-      d3.select(zoomLayerRef.current),
+      d3.select(sceneRef.current),
       step.frame,
       speed,
       prefersReducedMotion()
@@ -122,7 +110,7 @@ export function VisualizationCanvas({ data, step, solution, speed = 1 }: Props) 
         ref={svgRef}
         data-testid="canvas-svg"
         className="viz-canvas"
-        viewBox={viewBox}
+        viewBox={`0 0 ${viewport.width} ${viewport.height}`}
         preserveAspectRatio="xMidYMid meet"
       >
         <defs>
@@ -142,11 +130,14 @@ export function VisualizationCanvas({ data, step, solution, speed = 1 }: Props) 
         </defs>
         <g ref={zoomLayerRef}>
           <rect className="canvas-backdrop" x={-2000} y={-2000} width={5200} height={4720} />
+          <g ref={sceneRef} className="scene-camera" data-testid="scene-camera"
+            transform={`translate(${camera.x},${camera.y}) scale(${camera.scale})`}>
           <g className="layer-containers" />
           <g className="layer-edges" />
           <g className="layer-arrows" />
           <g className="layer-nodes" />
           <g className="layer-labels" />
+          </g>
         </g>
       </svg>
 

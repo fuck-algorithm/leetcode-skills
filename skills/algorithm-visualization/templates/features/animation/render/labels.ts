@@ -13,10 +13,11 @@ export function renderLabels(
   labelsData: CanvasLabel[],
   nodeById: Map<string, CanvasNode>,
   timing: RenderTiming,
-  containers: CanvasContainer[] = []
+  containers: CanvasContainer[] = [],
+  bounds?: { x: number; y: number; width: number; height: number }
 ): void {
   const valid = labelsData.filter((label) => nodeById.has(label.targetId));
-  const placements = placeLabels(valid, nodeById, { containers });
+  const placements = placeLabels(valid, nodeById, { containers, bounds });
   const placementOf = (label: CanvasLabel): LabelPlacement | undefined => placements.get(label.id);
   const position = (label: CanvasLabel) => {
     const placement = placementOf(label);

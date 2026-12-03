@@ -35,6 +35,7 @@ export function renderFrame(
     frame.labels,
     nodeById,
     timing,
-    frame.containers ?? []
+    frame.containers ?? [],
+    frame.layoutBounds
   );
 }

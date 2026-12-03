@@ -1,0 +1,3518 @@
+{
+  "schemaVersion": 1,
+  "title": "算法可视化规范书",
+  "volumes": [
+    {
+      "id": "B00",
+      "title": "总论与编写治理",
+      "directory": "book/00-foundations",
+      "summary": "阅读协议、全书架构、规则归属与扩写方法"
+    },
+    {
+      "id": "B01",
+      "title": "产品与交互契约",
+      "directory": "book/01-product",
+      "summary": "页面、题目、输入、播放、代码和多解法的产品约定"
+    },
+    {
+      "id": "B02",
+      "title": "执行流程与渐进交付",
+      "directory": "book/02-delivery",
+      "summary": "从需求获取到分阶段实现、验收和交付"
+    },
+    {
+      "id": "B03",
+      "title": "题目数据与输入模型",
+      "directory": "book/03-data",
+      "summary": "数据来源、清洗、缓存、合法输入与复现样例"
+    },
+    {
+      "id": "B04",
+      "title": "教学设计与分镜",
+      "directory": "book/04-storyboard",
+      "summary": "观察状态、因果拆步、解说、代码同步和认知负荷"
+    },
+    {
+      "id": "B05",
+      "title": "画布视觉语言",
+      "directory": "book/05-visual-language",
+      "summary": "元素语义、箭头流向、状态图例、标注与信息层级"
+    },
+    {
+      "id": "B06",
+      "title": "空间布局与可读性",
+      "directory": "book/06-layout",
+      "summary": "单屏预算、坐标、响应式、字号与镜头"
+    },
+    {
+      "id": "B07",
+      "title": "数据结构绘制",
+      "directory": "book/07-structures",
+      "summary": "数组、链表、树图、容器与复合结构的绘图契约"
+    },
+    {
+      "id": "B08",
+      "title": "算法族演示配方",
+      "directory": "book/08-algorithms",
+      "summary": "逐类算法的拆步顺序、分支与动画表达"
+    },
+    {
+      "id": "B09",
+      "title": "动画与渲染实现",
+      "directory": "book/09-rendering",
+      "summary": "快照契约、D3 分层、动效、退场与降级"
+    },
+    {
+      "id": "B10",
+      "title": "工程架构与状态管理",
+      "directory": "book/10-engineering",
+      "summary": "组件边界、类型、播放器状态和可维护性"
+    },
+    {
+      "id": "B11",
+      "title": "测试、质量与验收",
+      "directory": "book/11-testing",
+      "summary": "测试分层、质量门禁、AC/E2E、证据与失败闭环"
+    },
+    {
+      "id": "B12",
+      "title": "仓库展示与发布运维",
+      "directory": "book/12-publishing",
+      "summary": "双语文档、元数据、部署、资源与故障恢复"
+    },
+    {
+      "id": "B13",
+      "title": "完整案例与反例库",
+      "directory": "book/13-examples",
+      "summary": "端到端教学案例、分镜样例、错误诊断与修正"
+    },
+    {
+      "id": "B14",
+      "title": "性能、无障碍与规模化",
+      "directory": "book/14-advanced",
+      "summary": "大输入、资源预算、键盘与辅助技术、跨平台"
+    },
+    {
+      "id": "B15",
+      "title": "附录与追踪表",
+      "directory": "book/15-appendix",
+      "summary": "术语、验收索引、规则变更及兼容性追踪"
+    }
+  ],
+  "chapters": [
+    {
+      "id": "B00-C001",
+      "volume": "B00",
+      "title": "阅读协议与任务路由",
+      "summary": "如何仅加载当前任务需要的规范",
+      "status": "ready",
+      "path": "book/00-foundations/001-reading-protocol.md",
+      "tags": [
+        "导航",
+        "按需加载",
+        "route",
+        "检索"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B00-C002",
+      "volume": "B00",
+      "title": "全书架构与百万字扩容方案",
+      "summary": "卷、章、专题的组织边界与扩容策略",
+      "status": "ready",
+      "path": "book/00-foundations/002-architecture.md",
+      "tags": [
+        "架构",
+        "百万字",
+        "目录",
+        "扩容"
+      ],
+      "dependsOn": [
+        "B00-C001"
+      ]
+    },
+    {
+      "id": "B00-C003",
+      "volume": "B00",
+      "title": "章节编写、规则归属与变更流程",
+      "summary": "新增、拆章、引用、审查与兼容约定",
+      "status": "ready",
+      "path": "book/00-foundations/003-authoring.md",
+      "tags": [
+        "编写",
+        "扩写",
+        "维护",
+        "规则",
+        "authoring"
+      ],
+      "dependsOn": [
+        "B00-C002"
+      ]
+    },
+    {
+      "id": "B00-C004",
+      "volume": "B00",
+      "title": "新章节模板",
+      "summary": "写一章时要填写的结构与完成条件",
+      "status": "ready",
+      "path": "book/00-foundations/004-chapter-template.md",
+      "tags": [
+        "模板",
+        "章节",
+        "写作"
+      ],
+      "dependsOn": [
+        "B00-C003"
+      ]
+    },
+    {
+      "id": "B03-C001",
+      "volume": "B03",
+      "title": "输入前置与自动获取",
+      "summary": "识别题号、获取题面并一次性处理缺失信息",
+      "status": "ready",
+      "path": "book/03-data/001-input-prerequisites.md",
+      "tags": [
+        "输入",
+        "题号",
+        "自动获取"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B02-C001",
+      "volume": "B02",
+      "title": "固定执行流程与脚手架基线",
+      "summary": "初始化、先验测试、分镜实现与最终交付的执行顺序",
+      "status": "ready",
+      "path": "book/02-delivery/001-execution-workflow.md",
+      "tags": [
+        "流程",
+        "scaffold",
+        "TDD"
+      ],
+      "dependsOn": [
+        "B03-C001"
+      ]
+    },
+    {
+      "id": "B13-C001",
+      "volume": "B13",
+      "title": "两数之和：端到端执行示例",
+      "summary": "从抓题到项目生成、真实解法实现和验收的示范",
+      "status": "ready",
+      "path": "book/13-examples/001-two-sum-delivery.md",
+      "tags": [
+        "两数之和",
+        "two-sum",
+        "案例"
+      ],
+      "dependsOn": [
+        "B02-C001"
+      ]
+    },
+    {
+      "id": "B01-C001",
+      "volume": "B01",
+      "title": "产品与交互：现行强约束",
+      "summary": "原强约束编号保持不变；执行本领域时必须核对",
+      "status": "ready",
+      "path": "book/01-product/001-blocking-product.md",
+      "tags": [
+        "强约束",
+        "blocking",
+        "验收"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B10-C001",
+      "volume": "B10",
+      "title": "工程与交付：现行强约束",
+      "summary": "原强约束编号保持不变；执行本领域时必须核对",
+      "status": "ready",
+      "path": "book/10-engineering/001-blocking-engineering.md",
+      "tags": [
+        "强约束",
+        "blocking",
+        "验收"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B04-C001",
+      "volume": "B04",
+      "title": "动画与教学层（AC-023，Blocking）：现行强约束",
+      "summary": "原强约束编号保持不变；执行本领域时必须核对",
+      "status": "ready",
+      "path": "book/04-storyboard/001-blocking-teaching.md",
+      "tags": [
+        "强约束",
+        "blocking",
+        "验收"
+      ],
+      "dependsOn": [
+        "B04-C002"
+      ]
+    },
+    {
+      "id": "B06-C001",
+      "volume": "B06",
+      "title": "视觉布局与空间分配（Blocking）：现行强约束",
+      "summary": "原强约束编号保持不变；执行本领域时必须核对",
+      "status": "ready",
+      "path": "book/06-layout/001-blocking-layout.md",
+      "tags": [
+        "强约束",
+        "blocking",
+        "验收"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B12-C001",
+      "volume": "B12",
+      "title": "仓库展示与元数据（Blocking）：现行强约束",
+      "summary": "原强约束编号保持不变；执行本领域时必须核对",
+      "status": "ready",
+      "path": "book/12-publishing/001-blocking-repository.md",
+      "tags": [
+        "强约束",
+        "blocking",
+        "验收"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B01-C002",
+      "volume": "B01",
+      "title": "题目描述展示（AC-025，Blocking）：现行强约束",
+      "summary": "原强约束编号保持不变；执行本领域时必须核对",
+      "status": "ready",
+      "path": "book/01-product/002-blocking-problem-modal.md",
+      "tags": [
+        "强约束",
+        "blocking",
+        "验收"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B11-C001",
+      "volume": "B11",
+      "title": "最终验收口径 B1–B7",
+      "summary": "PASS/FAIL 的统一判定模型",
+      "status": "ready",
+      "path": "book/11-testing/001-final-acceptance.md",
+      "tags": [
+        "验收",
+        "B1-B7",
+        "PASS",
+        "AC"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B11-C002",
+      "volume": "B11",
+      "title": "失败闭环与交付报告",
+      "summary": "失败证据、修复回归和对用户的交付内容",
+      "status": "ready",
+      "path": "book/11-testing/002-failure-loop.md",
+      "tags": [
+        "失败",
+        "报告",
+        "回归"
+      ],
+      "dependsOn": [
+        "B11-C001"
+      ]
+    },
+    {
+      "id": "B11-C003",
+      "volume": "B11",
+      "title": "质量维度与评分门槛",
+      "summary": "八个质量维度、权重与 A–D 等级门槛",
+      "status": "ready",
+      "path": "book/11-testing/003-quality-dimensions.md",
+      "tags": [
+        "质量",
+        "门禁"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/01-quality-targets.md",
+        "section": "1. 质量维度 / 2. 评分门槛"
+      }
+    },
+    {
+      "id": "B11-C004",
+      "volume": "B11",
+      "title": "一票否决项",
+      "summary": "触发即不通过的产品、动画、布局和仓库问题",
+      "status": "ready",
+      "path": "book/11-testing/004-veto-items.md",
+      "tags": [
+        "质量",
+        "门禁"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/01-quality-targets.md",
+        "section": "3. 一票否决项（任一命中直接不通过）"
+      }
+    },
+    {
+      "id": "B11-C005",
+      "volume": "B11",
+      "title": "最低交付与质量回归",
+      "summary": "Done 的必要交付、测试及变更后回归条件",
+      "status": "ready",
+      "path": "book/11-testing/005-definition-of-done.md",
+      "tags": [
+        "质量",
+        "门禁"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/01-quality-targets.md",
+        "section": "4. 最低交付定义（Definition of Done） / 5. 质量回归策略"
+      }
+    },
+    {
+      "id": "B01-C003",
+      "volume": "B01",
+      "title": "页面结构",
+      "summary": "单屏结构、头部操作、工作区比例与功能栏预算",
+      "status": "ready",
+      "path": "book/01-product/003-page.md",
+      "tags": [
+        "产品",
+        "页面结构"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/02-website-requirements-catalog.md",
+        "section": "A. 页面结构"
+      }
+    },
+    {
+      "id": "B01-C004",
+      "volume": "B01",
+      "title": "输入系统",
+      "summary": "自定义、样例、随机输入及合法性反馈",
+      "status": "ready",
+      "path": "book/01-product/004-input.md",
+      "tags": [
+        "产品",
+        "输入系统"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/02-website-requirements-catalog.md",
+        "section": "B. 输入系统"
+      }
+    },
+    {
+      "id": "B01-C005",
+      "volume": "B01",
+      "title": "多解法系统",
+      "summary": "解法之间的步骤、代码映射与画布隔离",
+      "status": "ready",
+      "path": "book/01-product/005-solutions.md",
+      "tags": [
+        "产品",
+        "多解法系统"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/02-website-requirements-catalog.md",
+        "section": "C. 多解法系统"
+      }
+    },
+    {
+      "id": "B01-C006",
+      "volume": "B01",
+      "title": "代码面板",
+      "summary": "四语言、行号、高亮、变量和偏好记忆",
+      "status": "ready",
+      "path": "book/01-product/006-code.md",
+      "tags": [
+        "产品",
+        "代码面板"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/02-website-requirements-catalog.md",
+        "section": "D. 代码面板"
+      }
+    },
+    {
+      "id": "B01-C007",
+      "volume": "B01",
+      "title": "画布系统",
+      "summary": "平移缩放、数据流、稳定快照与教学层",
+      "status": "ready",
+      "path": "book/01-product/007-canvas.md",
+      "tags": [
+        "产品",
+        "画布系统"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/02-website-requirements-catalog.md",
+        "section": "E. 画布系统"
+      }
+    },
+    {
+      "id": "B01-C008",
+      "volume": "B01",
+      "title": "控制系统",
+      "summary": "播放、步进、重置、倍速、拖拽与快捷键",
+      "status": "ready",
+      "path": "book/01-product/008-playback.md",
+      "tags": [
+        "产品",
+        "控制系统"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/02-website-requirements-catalog.md",
+        "section": "F. 控制系统"
+      }
+    },
+    {
+      "id": "B01-C009",
+      "volume": "B01",
+      "title": "社群与品牌",
+      "summary": "交流群入口、二维码比例与资源发布位置",
+      "status": "ready",
+      "path": "book/01-product/009-community.md",
+      "tags": [
+        "产品",
+        "社群与品牌"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/02-website-requirements-catalog.md",
+        "section": "G. 社群与品牌"
+      }
+    },
+    {
+      "id": "B01-C010",
+      "volume": "B01",
+      "title": "工程与发布需求",
+      "summary": "端口、CI、Pages、双语文档与仓库元数据",
+      "status": "ready",
+      "path": "book/01-product/010-release-requirements.md",
+      "tags": [
+        "产品",
+        "工程与发布需求"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/02-website-requirements-catalog.md",
+        "section": "H. 工程与发布"
+      }
+    },
+    {
+      "id": "B11-C006",
+      "volume": "B11",
+      "title": "测试分层与验收标准",
+      "summary": "单元、集成、E2E、覆盖率及缺陷分级",
+      "status": "ready",
+      "path": "book/11-testing/006-testing-standard.md",
+      "tags": [
+        "测试",
+        "覆盖率",
+        "Vitest",
+        "E2E"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/03-testing-and-acceptance-standard.md",
+        "section": "全文"
+      }
+    },
+    {
+      "id": "B11-C007",
+      "volume": "B11",
+      "title": "验收评分量表",
+      "summary": "评分项、权重与通过标准",
+      "status": "ready",
+      "path": "book/11-testing/007-rubric.md",
+      "tags": [
+        "评分",
+        "Rubric"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/04-acceptance-rubric.md",
+        "section": "全文"
+      }
+    },
+    {
+      "id": "B02-C002",
+      "volume": "B02",
+      "title": "M0–M4 渐进交付",
+      "summary": "每阶段目标、交付与通过条件",
+      "status": "ready",
+      "path": "book/02-delivery/002-delivery-stages.md",
+      "tags": [
+        "阶段",
+        "M0",
+        "M4",
+        "交付"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/05-progressive-delivery-plan.md",
+        "section": "全文"
+      }
+    },
+    {
+      "id": "B11-C008",
+      "volume": "B11",
+      "title": "E2E 必过用例矩阵",
+      "summary": "E2E 必过用例矩阵的现行约定与检查依据",
+      "status": "ready",
+      "path": "book/11-testing/008-e2e-matrix.md",
+      "tags": [
+        "E2E",
+        "Playwright"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/06-playwright-acceptance-matrix.md",
+        "section": "1. E2E 用例矩阵（与模板 `tests/e2e/acceptance.spec.ts` 一一对应）"
+      }
+    },
+    {
+      "id": "B11-C009",
+      "volume": "B11",
+      "title": "AC 验收项与证据映射",
+      "summary": "AC 验收项与证据映射的现行约定与检查依据",
+      "status": "ready",
+      "path": "book/11-testing/009-ac-matrix.md",
+      "tags": [
+        "AC",
+        "验收",
+        "证据"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/06-playwright-acceptance-matrix.md",
+        "section": "2. AC-ID 与 E2E 映射"
+      }
+    },
+    {
+      "id": "B11-C010",
+      "volume": "B11",
+      "title": "必过集合与执行阈值",
+      "summary": "浏览器环境、重试与最终通过要求",
+      "status": "ready",
+      "path": "book/11-testing/010-acceptance-execution.md",
+      "tags": [
+        "E2E",
+        "阈值"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/06-playwright-acceptance-matrix.md",
+        "section": "§3–§4"
+      }
+    },
+    {
+      "id": "B03-C002",
+      "volume": "B03",
+      "title": "题目抓取与字段提取",
+      "summary": "题目抓取与字段提取的现有脚本与维护约定",
+      "status": "ready",
+      "path": "book/03-data/002-problem-fetch.md",
+      "tags": [
+        "数据",
+        "缓存",
+        "LeetCode"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/07-leetcode-data-source.md",
+        "section": "快速使用（Claude Code 可执行） / 目标 / 获取方式 / 字段提取优先级 / 使用流程"
+      }
+    },
+    {
+      "id": "B03-C003",
+      "volume": "B03",
+      "title": "数据抓取故障与注意事项",
+      "summary": "数据抓取故障与注意事项的现有脚本与维护约定",
+      "status": "ready",
+      "path": "book/03-data/003-fetch-troubleshooting.md",
+      "tags": [
+        "数据",
+        "缓存",
+        "LeetCode"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/07-leetcode-data-source.md",
+        "section": "常见问题与解决 / 注意事项"
+      }
+    },
+    {
+      "id": "B03-C004",
+      "volume": "B03",
+      "title": "全量缓存与索引维护",
+      "summary": "全量缓存与索引维护的现有脚本与维护约定",
+      "status": "ready",
+      "path": "book/03-data/004-cache-maintenance.md",
+      "tags": [
+        "数据",
+        "缓存",
+        "LeetCode"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/07-leetcode-data-source.md",
+        "section": "全量预抓取与索引生成"
+      }
+    },
+    {
+      "id": "B04-C002",
+      "volume": "B04",
+      "title": "快照、焦点与稳定身份",
+      "summary": "UI 重放快照，一步一焦点，元素身份和位置不漂移",
+      "status": "ready",
+      "path": "book/04-storyboard/002-principles.md",
+      "tags": [
+        "分镜",
+        "快照"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/08-animation-motion-design.md",
+        "section": "0. 三条不可妥协的原则"
+      }
+    },
+    {
+      "id": "B09-C001",
+      "volume": "B09",
+      "title": "动画步骤与画布数据契约",
+      "summary": "AlgorithmStep、节点、边、箭头与 frame 字段的要求",
+      "status": "ready",
+      "path": "book/09-rendering/001-snapshot-contract.md",
+      "tags": [
+        "AlgorithmStep",
+        "CanvasFrame",
+        "类型"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/08-animation-motion-design.md",
+        "section": "1. 步骤数据契约"
+      }
+    },
+    {
+      "id": "B04-C003",
+      "volume": "B04",
+      "title": "因果链切步与步数策略",
+      "summary": "读、算、判、写、移分别展示，不强制压缩",
+      "status": "ready",
+      "path": "book/04-storyboard/003-causal-steps.md",
+      "tags": [
+        "分镜",
+        "拆步",
+        "因果链",
+        "calculate",
+        "update"
+      ],
+      "dependsOn": [
+        "B04-C002"
+      ],
+      "source": {
+        "path": "references/08-animation-motion-design.md",
+        "section": "§2（除 §2.3.1）"
+      }
+    },
+    {
+      "id": "B13-C002",
+      "volume": "B13",
+      "title": "两数之和：完整哈希分镜",
+      "summary": "查询、未命中、插入、移动、命中与返回的具体快照",
+      "status": "ready",
+      "path": "book/13-examples/002-two-sum-storyboard.md",
+      "tags": [
+        "两数之和",
+        "哈希",
+        "two-sum"
+      ],
+      "dependsOn": [
+        "B04-C003"
+      ],
+      "source": {
+        "path": "references/08-animation-motion-design.md",
+        "section": "§2.3.1"
+      }
+    },
+    {
+      "id": "B09-C002",
+      "volume": "B09",
+      "title": "运动语法与播放节奏",
+      "summary": "enter/update/exit 动作、缓动、时长与倍速节奏",
+      "status": "ready",
+      "path": "book/09-rendering/002-motion-grammar.md",
+      "tags": [
+        "动效",
+        "时长",
+        "MOTION"
+      ],
+      "dependsOn": [
+        "B09-C001"
+      ],
+      "source": {
+        "path": "references/08-animation-motion-design.md",
+        "section": "3. 运动语法（Motion Grammar）"
+      }
+    },
+    {
+      "id": "B05-C001",
+      "volume": "B05",
+      "title": "状态色板、图例与留痕",
+      "summary": "状态颜色、固定图例、访问留痕与最终结果",
+      "status": "ready",
+      "path": "book/05-visual-language/001-status-legend.md",
+      "tags": [
+        "图例",
+        "状态",
+        "颜色"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/08-animation-motion-design.md",
+        "section": "4. 状态配色与图例"
+      }
+    },
+    {
+      "id": "B06-C002",
+      "volume": "B06",
+      "title": "稳定坐标、避让与镜头",
+      "summary": "各结构坐标、防重叠、镜头跟随与用户缩放",
+      "status": "ready",
+      "path": "book/06-layout/002-stable-layout.md",
+      "tags": [
+        "坐标",
+        "布局",
+        "镜头"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/08-animation-motion-design.md",
+        "section": "5. 布局稳定性"
+      }
+    },
+    {
+      "id": "B09-C003",
+      "volume": "B09",
+      "title": "分层与 keyed data join",
+      "summary": "分层与 keyed data join的模板实现契约",
+      "status": "ready",
+      "path": "book/09-rendering/003-keyed-join.md",
+      "tags": [
+        "D3",
+        "分层与 keyed data join",
+        "实现"
+      ],
+      "dependsOn": [
+        "B09-C001"
+      ],
+      "source": {
+        "path": "references/08-animation-motion-design.md",
+        "section": "§6.1"
+      }
+    },
+    {
+      "id": "B09-C004",
+      "volume": "B09",
+      "title": "节点状态与更新",
+      "summary": "节点状态与更新的模板实现契约",
+      "status": "ready",
+      "path": "book/09-rendering/004-nodes.md",
+      "tags": [
+        "D3",
+        "节点状态与更新",
+        "实现"
+      ],
+      "dependsOn": [
+        "B09-C001"
+      ],
+      "source": {
+        "path": "references/08-animation-motion-design.md",
+        "section": "§6.2"
+      }
+    },
+    {
+      "id": "B09-C005",
+      "volume": "B09",
+      "title": "边的裁剪与更新",
+      "summary": "边的裁剪与更新的模板实现契约",
+      "status": "ready",
+      "path": "book/09-rendering/005-edges.md",
+      "tags": [
+        "D3",
+        "边的裁剪与更新",
+        "实现"
+      ],
+      "dependsOn": [
+        "B09-C001"
+      ],
+      "source": {
+        "path": "references/08-animation-motion-design.md",
+        "section": "§6.3"
+      }
+    },
+    {
+      "id": "B09-C006",
+      "volume": "B09",
+      "title": "箭头路径、动效与文字",
+      "summary": "箭头路径、动效与文字的模板实现契约",
+      "status": "ready",
+      "path": "book/09-rendering/006-arrows.md",
+      "tags": [
+        "D3",
+        "箭头路径、动效与文字",
+        "实现"
+      ],
+      "dependsOn": [
+        "B09-C001"
+      ],
+      "source": {
+        "path": "references/08-animation-motion-design.md",
+        "section": "§6.4"
+      }
+    },
+    {
+      "id": "B09-C007",
+      "volume": "B09",
+      "title": "标注尺寸、定位与避让",
+      "summary": "标注尺寸、定位与避让的模板实现契约",
+      "status": "ready",
+      "path": "book/09-rendering/007-labels.md",
+      "tags": [
+        "D3",
+        "标注尺寸、定位与避让",
+        "实现"
+      ],
+      "dependsOn": [
+        "B09-C001"
+      ],
+      "source": {
+        "path": "references/08-animation-motion-design.md",
+        "section": "§6.5"
+      }
+    },
+    {
+      "id": "B07-C001",
+      "volume": "B07",
+      "title": "栈与队列容器绘制",
+      "summary": "栈与队列容器绘制的模板实现契约",
+      "status": "ready",
+      "path": "book/07-structures/001-stack-queue.md",
+      "tags": [
+        "D3",
+        "栈与队列容器绘制",
+        "实现"
+      ],
+      "dependsOn": [
+        "B09-C001"
+      ],
+      "source": {
+        "path": "references/08-animation-motion-design.md",
+        "section": "§6.6"
+      }
+    },
+    {
+      "id": "B09-C008",
+      "volume": "B09",
+      "title": "Reduced motion 降级",
+      "summary": "Reduced motion 降级的模板实现契约",
+      "status": "ready",
+      "path": "book/09-rendering/008-reduced-motion.md",
+      "tags": [
+        "D3",
+        "Reduced motion 降级",
+        "实现"
+      ],
+      "dependsOn": [
+        "B09-C001"
+      ],
+      "source": {
+        "path": "references/08-animation-motion-design.md",
+        "section": "§6.7"
+      }
+    },
+    {
+      "id": "B05-C002",
+      "volume": "B05",
+      "title": "每帧元素的语义清单",
+      "summary": "节点、指针、辅助结构、公式和结果分别表达什么",
+      "status": "ready",
+      "path": "book/05-visual-language/002-frame-elements.md",
+      "tags": [
+        "元素",
+        "画布",
+        "语义"
+      ],
+      "dependsOn": [
+        "B04-C002"
+      ],
+      "source": {
+        "path": "references/08-animation-motion-design.md",
+        "section": "§7.1.1"
+      }
+    },
+    {
+      "id": "B05-C003",
+      "volume": "B05",
+      "title": "箭头与数据流契约",
+      "summary": "何时画箭头、源与目标、方向、文字和持久可见性",
+      "status": "ready",
+      "path": "book/05-visual-language/003-data-flow.md",
+      "tags": [
+        "箭头",
+        "data-flow",
+        "flow",
+        "transfer",
+        "方向"
+      ],
+      "dependsOn": [
+        "B05-C002"
+      ],
+      "source": {
+        "path": "references/08-animation-motion-design.md",
+        "section": "§7.1.2"
+      }
+    },
+    {
+      "id": "B04-C004",
+      "volume": "B04",
+      "title": "解说、代码同步与教学层级",
+      "summary": "动作原因、anchor、高亮、变量旁注和指标",
+      "status": "ready",
+      "path": "book/04-storyboard/004-narration-code.md",
+      "tags": [
+        "解说",
+        "anchor",
+        "代码同步"
+      ],
+      "dependsOn": [
+        "B04-C003"
+      ],
+      "source": {
+        "path": "references/08-animation-motion-design.md",
+        "section": "§7（除 §7.1.1–§7.1.2）"
+      }
+    },
+    {
+      "id": "B08-C001",
+      "volume": "B08",
+      "title": "算法族最低拆步配方",
+      "summary": "线性扫描到 DP/回溯的最低事件顺序和画布关系",
+      "status": "ready",
+      "path": "book/08-algorithms/001-baseline-recipes.md",
+      "tags": [
+        "算法",
+        "BFS",
+        "DP",
+        "回溯",
+        "双指针",
+        "滑动窗口",
+        "哈希",
+        "链表",
+        "排序"
+      ],
+      "dependsOn": [
+        "B04-C003"
+      ],
+      "source": {
+        "path": "references/08-animation-motion-design.md",
+        "section": "8. 各数据结构配方"
+      }
+    },
+    {
+      "id": "B13-C003",
+      "volume": "B13",
+      "title": "动画反模式与修正",
+      "summary": "闪烁、ID 漂移、重叠、无字箭头和退场残留的修正",
+      "status": "ready",
+      "path": "book/13-examples/003-motion-antipatterns.md",
+      "tags": [
+        "反例",
+        "闪烁",
+        "重叠",
+        "残留"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/08-animation-motion-design.md",
+        "section": "9. 反模式清单（出现即返工）"
+      }
+    },
+    {
+      "id": "B02-C003",
+      "volume": "B02",
+      "title": "动画规划、实现、打磨与验收路径",
+      "summary": "动画 M1 规划到 M4 验收的检查步骤与证据",
+      "status": "ready",
+      "path": "book/02-delivery/003-animation-delivery.md",
+      "tags": [
+        "动效",
+        "交付",
+        "M1",
+        "M4"
+      ],
+      "dependsOn": [
+        "B04-C003"
+      ],
+      "source": {
+        "path": "references/08-animation-motion-design.md",
+        "section": "10. 执行路径（Agent 按序执行）"
+      }
+    },
+    {
+      "id": "B11-C011",
+      "volume": "B11",
+      "title": "动画自动化验证与视觉审查",
+      "summary": "纯函数、步骤语义、E2E 与实际屏幕视觉审查",
+      "status": "ready",
+      "path": "book/11-testing/011-animation-verification.md",
+      "tags": [
+        "测试",
+        "动效",
+        "审查"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/08-animation-motion-design.md",
+        "section": "11. 自动化验证建议"
+      }
+    },
+    {
+      "id": "B15-C001",
+      "volume": "B15",
+      "title": "开源参考与可借鉴点",
+      "summary": "可借鉴的可视化项目、实现模式与质量参考",
+      "status": "ready",
+      "path": "book/15-appendix/001-open-source-references.md",
+      "tags": [
+        "开源",
+        "参考"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/08-animation-motion-design.md",
+        "section": "12. 开源参考与可借鉴点"
+      }
+    },
+    {
+      "id": "B06-C003",
+      "volume": "B06",
+      "title": "画布优先与单行原则",
+      "summary": "先分配画布、单行收口，拒绝无信息留白",
+      "status": "ready",
+      "path": "book/06-layout/003-principles.md",
+      "tags": [
+        "布局",
+        "画布优先与单行原则"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/09-layout-visual-design.md",
+        "section": "1. 三条硬原则"
+      }
+    },
+    {
+      "id": "B06-C004",
+      "volume": "B06",
+      "title": "单屏空间预算",
+      "summary": "1366/1920 下各区域比例、测量公式和 FAIL 阈值",
+      "status": "ready",
+      "path": "book/06-layout/004-budget.md",
+      "tags": [
+        "布局",
+        "单屏空间预算"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/09-layout-visual-design.md",
+        "section": "2. 空间预算（Blocking）"
+      }
+    },
+    {
+      "id": "B06-C005",
+      "volume": "B06",
+      "title": "间距系统",
+      "summary": "间距 token、栏位分隔与模板尺寸",
+      "status": "ready",
+      "path": "book/06-layout/005-spacing.md",
+      "tags": [
+        "布局",
+        "间距系统"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/09-layout-visual-design.md",
+        "section": "3. 间距系统"
+      }
+    },
+    {
+      "id": "B06-C006",
+      "volume": "B06",
+      "title": "顶部标题与操作区",
+      "summary": "单行标题、两侧操作、溢出处理与禁止的 banner",
+      "status": "ready",
+      "path": "book/06-layout/006-header.md",
+      "tags": [
+        "布局",
+        "顶部标题与操作区"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/09-layout-visual-design.md",
+        "section": "4. 顶部标题"
+      }
+    },
+    {
+      "id": "B06-C007",
+      "volume": "B06",
+      "title": "画布与代码栏比例",
+      "summary": "画布优先的 grid、代码宽度和高度自适应",
+      "status": "ready",
+      "path": "book/06-layout/007-workspace.md",
+      "tags": [
+        "布局",
+        "画布与代码栏比例"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/09-layout-visual-design.md",
+        "section": "5. 画布与代码栏的主次"
+      }
+    },
+    {
+      "id": "B06-C008",
+      "volume": "B06",
+      "title": "画布内部空间与屏幕字号",
+      "summary": "viewBox、相邻泳道、关键文字的屏幕有效字号",
+      "status": "ready",
+      "path": "book/06-layout/008-canvas-readability.md",
+      "tags": [
+        "布局",
+        "字号"
+      ],
+      "dependsOn": [
+        "B06-C004"
+      ],
+      "source": {
+        "path": "references/09-layout-visual-design.md",
+        "section": "6. 画布内部空间"
+      }
+    },
+    {
+      "id": "B06-C009",
+      "volume": "B06",
+      "title": "字体与视觉层级",
+      "summary": "标题/正文/辅助层级、边框、圆角和强调策略",
+      "status": "ready",
+      "path": "book/06-layout/009-typography.md",
+      "tags": [
+        "布局",
+        "字体与视觉层级"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/09-layout-visual-design.md",
+        "section": "7. 字体与视觉层级"
+      }
+    },
+    {
+      "id": "B06-C010",
+      "volume": "B06",
+      "title": "响应式与缩放",
+      "summary": "断点布局、单屏、125% 缩放及防裁剪",
+      "status": "ready",
+      "path": "book/06-layout/010-responsive.md",
+      "tags": [
+        "布局",
+        "响应式与缩放"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/09-layout-visual-design.md",
+        "section": "8. 响应式规则"
+      }
+    },
+    {
+      "id": "B06-C011",
+      "volume": "B06",
+      "title": "布局自检清单",
+      "summary": "头部、间距、画布比例、教学层和 E2E 自检",
+      "status": "ready",
+      "path": "book/06-layout/011-checklist.md",
+      "tags": [
+        "布局",
+        "布局自检清单"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/09-layout-visual-design.md",
+        "section": "9. 自检清单"
+      }
+    },
+    {
+      "id": "B06-C012",
+      "volume": "B06",
+      "title": "布局错误与修正",
+      "summary": "大头部、多行控制栏、固定画布和无效留白对照",
+      "status": "ready",
+      "path": "book/06-layout/012-antipatterns.md",
+      "tags": [
+        "布局",
+        "布局错误与修正"
+      ],
+      "dependsOn": [],
+      "source": {
+        "path": "references/09-layout-visual-design.md",
+        "section": "10. 常见错误对照"
+      }
+    },
+    {
+      "id": "B00-C005",
+      "volume": "B00",
+      "title": "规则归属表",
+      "summary": "条文 ID 到负责章节、模板、测试的追踪",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "规则归属表",
+        "总论与编写治理"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B00-C006",
+      "volume": "B00",
+      "title": "架构决策记录",
+      "summary": "记录取舍与替代方案，不把提案当现行规则",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "架构决策记录",
+        "总论与编写治理"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B01-C011",
+      "volume": "B01",
+      "title": "题目弹窗的长题面与公式",
+      "summary": "长题面、数学表达式、示例图与可访问阅读",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "题目弹窗的长题面与公式",
+        "产品与交互契约"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B01-C012",
+      "volume": "B01",
+      "title": "算法思路弹窗的内容结构",
+      "summary": "直觉、适用条件、复杂度与不变量",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "算法思路弹窗的内容结构",
+        "产品与交互契约"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B01-C013",
+      "volume": "B01",
+      "title": "输入反馈与错误恢复",
+      "summary": "输入错误定位、恢复与数据保留",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "输入反馈与错误恢复",
+        "产品与交互契约"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B01-C014",
+      "volume": "B01",
+      "title": "播放状态与用户意图",
+      "summary": "暂停、步进、拖拽、快捷键的冲突处理",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "播放状态与用户意图",
+        "产品与交互契约"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B01-C015",
+      "volume": "B01",
+      "title": "多解法比较体验",
+      "summary": "相同输入下不同解法的比较维度",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "多解法比较体验",
+        "产品与交互契约"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B02-C004",
+      "volume": "B02",
+      "title": "需求澄清与范围冻结",
+      "summary": "如何把用户目标变成可验证交付",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "需求澄清与范围冻结",
+        "执行流程与渐进交付"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B02-C005",
+      "volume": "B02",
+      "title": "实施计划与风险前置",
+      "summary": "阶段输入输出和阻塞项",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "实施计划与风险前置",
+        "执行流程与渐进交付"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B02-C006",
+      "volume": "B02",
+      "title": "交付前逐帧评审",
+      "summary": "评审角色、检查顺序与证据归档",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "交付前逐帧评审",
+        "执行流程与渐进交付"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B03-C005",
+      "volume": "B03",
+      "title": "数组与字符串输入模型",
+      "summary": "格式、字符语义、合法随机数据",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "数组与字符串输入模型",
+        "题目数据与输入模型"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B03-C006",
+      "volume": "B03",
+      "title": "链表与共享节点输入",
+      "summary": "环、相交、节点身份的可复现建模",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "链表与共享节点输入",
+        "题目数据与输入模型"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B03-C007",
+      "volume": "B03",
+      "title": "树输入与空节点",
+      "summary": "层序格式、缺省分支与非法树",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "树输入与空节点",
+        "题目数据与输入模型"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B03-C008",
+      "volume": "B03",
+      "title": "图输入与权重",
+      "summary": "有向无向、重边、自环和不连通图",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "图输入与权重",
+        "题目数据与输入模型"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B03-C009",
+      "volume": "B03",
+      "title": "网格输入",
+      "summary": "矩形约束、坐标系和边界",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "网格输入",
+        "题目数据与输入模型"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B03-C010",
+      "volume": "B03",
+      "title": "教学样例设计",
+      "summary": "最小成功/失败样例及关键分支覆盖",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "教学样例设计",
+        "题目数据与输入模型"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B03-C011",
+      "volume": "B03",
+      "title": "题面清洗与来源追踪",
+      "summary": "HTML、指数、公式与来源保真",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "题面清洗与来源追踪",
+        "题目数据与输入模型"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B04-C005",
+      "volume": "B04",
+      "title": "学习目标与先验知识",
+      "summary": "面向初学者确定本题需要解释的概念",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "学习目标与先验知识",
+        "教学设计与分镜"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B04-C006",
+      "volume": "B04",
+      "title": "不变量的可视化证明",
+      "summary": "初始化说清基线；区分已读与已处理；比较前展示不变量范围；提交答案和计算候选分开；结束给出正确性连接",
+      "status": "ready",
+      "path": "book/04-storyboard/006-invariants.md",
+      "tags": [
+        "失败分支与终止",
+        "教学设计与分镜",
+        "invariants",
+        "设计检查点"
+      ],
+      "dependsOn": [
+        "B04-C003"
+      ]
+    },
+    {
+      "id": "B04-C007",
+      "volume": "B04",
+      "title": "失败分支与终止",
+      "summary": "未命中有独立判断帧；连续弹出逐个展示；跳过不等于删除；终止检查不可省略；失败路径设计成样例",
+      "status": "ready",
+      "path": "book/04-storyboard/007-branches.md",
+      "tags": [
+        "认知负荷与讲解节奏",
+        "教学设计与分镜",
+        "branches",
+        "设计检查点"
+      ],
+      "dependsOn": [
+        "B04-C003"
+      ]
+    },
+    {
+      "id": "B04-C008",
+      "volume": "B04",
+      "title": "认知负荷与讲解节奏",
+      "summary": "一次只改变一个算法事实；新概念先解释后使用；单步解说只回答当前问题；先给观察时间再推进；细分不等于空帧灌水",
+      "status": "ready",
+      "path": "book/04-storyboard/008-low-load.md",
+      "tags": [
+        "长演示的分章组织",
+        "教学设计与分镜",
+        "low-load",
+        "设计检查点"
+      ],
+      "dependsOn": [
+        "B04-C003"
+      ]
+    },
+    {
+      "id": "B04-C009",
+      "volume": "B04",
+      "title": "长演示的分章组织",
+      "summary": "默认基础步进保持完整；按轮次分章不删帧；首次完整迭代精讲；大输入显式预算；重置语义可预测",
+      "status": "ready",
+      "path": "book/04-storyboard/009-long-playback.md",
+      "tags": [
+        "复杂度的过程表达",
+        "教学设计与分镜",
+        "long-playback",
+        "设计检查点"
+      ],
+      "dependsOn": [
+        "B04-C003"
+      ]
+    },
+    {
+      "id": "B04-C010",
+      "volume": "B04",
+      "title": "复杂度的过程表达",
+      "summary": "把计数与时间/空间复杂度关联",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "复杂度",
+        "教学设计与分镜"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B05-C004",
+      "volume": "B05",
+      "title": "指针与索引语法",
+      "summary": "值身份和位置分离；多个指针共点不重叠；索引越界有专门位置；指针名与箭头方向一致；移动只变位置不换身份",
+      "status": "ready",
+      "path": "book/05-visual-language/004-pointers.md",
+      "tags": [
+        "指针与索引语法",
+        "画布视觉语言",
+        "pointers",
+        "设计检查点"
+      ],
+      "dependsOn": [
+        "B05-C002"
+      ]
+    },
+    {
+      "id": "B05-C005",
+      "volume": "B05",
+      "title": "公式与条件卡片",
+      "summary": "公式先给符号含义；符号式与代入式对应；真假直接写出来；旧值和新值同时可见；单位与结果类型明确",
+      "status": "ready",
+      "path": "book/05-visual-language/005-formula-cards.md",
+      "tags": [
+        "公式与条件卡片",
+        "画布视觉语言",
+        "formula-cards",
+        "设计检查点"
+      ],
+      "dependsOn": [
+        "B05-C002"
+      ]
+    },
+    {
+      "id": "B05-C006",
+      "volume": "B05",
+      "title": "结果与轨迹表达",
+      "summary": "候选、提交、返回类型与轨迹分离，覆盖零值、空结果及输出顺序",
+      "status": "ready",
+      "path": "book/05-visual-language/006-results.md",
+      "tags": [
+        "结果",
+        "轨迹",
+        "候选",
+        "return",
+        "output"
+      ],
+      "dependsOn": [
+        "B05-C002",
+        "B05-C001"
+      ]
+    },
+    {
+      "id": "B05-C007",
+      "volume": "B05",
+      "title": "多路数据流",
+      "summary": "结构关系与操作流分层；读和写的路径分开；返回不是探索；依赖多时分批强调；路由避让不是调透明度",
+      "status": "ready",
+      "path": "book/05-visual-language/007-multi-flow.md",
+      "tags": [
+        "多路数据流",
+        "画布视觉语言",
+        "multi-flow",
+        "设计检查点"
+      ],
+      "dependsOn": [
+        "B05-C002"
+      ]
+    },
+    {
+      "id": "B05-C008",
+      "volume": "B05",
+      "title": "空值与占位语义",
+      "summary": "区分null、空容器、缺失键、未求值、零值、不可达与隐藏内容",
+      "status": "ready",
+      "path": "book/05-visual-language/008-empty-values.md",
+      "tags": [
+        "空值",
+        "占位",
+        "null",
+        "empty",
+        "短路",
+        "未求值"
+      ],
+      "dependsOn": [
+        "B05-C002"
+      ]
+    },
+    {
+      "id": "B06-C013",
+      "volume": "B06",
+      "title": "统一坐标与结构布局",
+      "summary": "五个坐标空间有边界；原点只加一次；中心和外框角点显式命名；禁止混入设备像素比；复制统一工具而非重写公式",
+      "status": "ready",
+      "path": "book/06-layout/013-coordinate-system.md",
+      "tags": [
+        "结构自动布局",
+        "空间布局与可读性",
+        "coordinate-system",
+        "设计检查点"
+      ],
+      "dependsOn": [
+        "B06-C004"
+      ]
+    },
+    {
+      "id": "B06-C014",
+      "volume": "B06",
+      "title": "碰撞检测与路由",
+      "summary": "边从对象外沿发出；标注尺寸与实际字体一致；候选位置失败需要反馈；曲线按完整包围盒计算；关键内容宁换行不截断",
+      "status": "ready",
+      "path": "book/06-layout/014-collision.md",
+      "tags": [
+        "碰撞检测与路由",
+        "空间布局与可读性",
+        "collision",
+        "设计检查点"
+      ],
+      "dependsOn": [
+        "B06-C004"
+      ]
+    },
+    {
+      "id": "B06-C015",
+      "volume": "B06",
+      "title": "镜头与用户缩放",
+      "summary": "fit 根据完整边界；自动 fit 不逐帧执行；自动镜头与用户镜头分组；resize 不累积误差；给用户明确重置镜头",
+      "status": "ready",
+      "path": "book/06-layout/015-camera.md",
+      "tags": [
+        "镜头与用户缩放",
+        "空间布局与可读性",
+        "camera",
+        "设计检查点"
+      ],
+      "dependsOn": [
+        "B06-C004"
+      ]
+    },
+    {
+      "id": "B06-C016",
+      "volume": "B06",
+      "title": "大结构的局部视窗",
+      "summary": "焦点窗口与全局上下文同时保留",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "大结构的局部视窗",
+        "空间布局与可读性"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B07-C002",
+      "volume": "B07",
+      "title": "数组与槽位",
+      "summary": "固定槽距与原点；交换以元素身份为键；空数组也有结构；窗口边界与格边一致；原始输入与处理区分区",
+      "status": "ready",
+      "path": "book/07-structures/002-array.md",
+      "tags": [
+        "数组与槽位",
+        "数据结构绘制",
+        "array",
+        "设计检查点"
+      ],
+      "dependsOn": [
+        "B05-C002"
+      ]
+    },
+    {
+      "id": "B07-C003",
+      "volume": "B07",
+      "title": "字符串与字符",
+      "summary": "Unicode、匹配窗口与字符位置",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "字符串与字符",
+        "数据结构绘制"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B07-C004",
+      "volume": "B07",
+      "title": "单链表与空指针",
+      "summary": "节点按身份不按值布局；next 修改仅改一条边；null 是具名对象；临时断链不代表删除；输出头指针单独确认",
+      "status": "ready",
+      "path": "book/07-structures/004-linked-list.md",
+      "tags": [
+        "单链表与空指针",
+        "数据结构绘制",
+        "linked-list",
+        "设计检查点"
+      ],
+      "dependsOn": [
+        "B05-C002"
+      ]
+    },
+    {
+      "id": "B07-C005",
+      "volume": "B07",
+      "title": "双向链表",
+      "summary": "prev/next 与断链过程",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "双向链表",
+        "数据结构绘制"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B07-C006",
+      "volume": "B07",
+      "title": "循环链表",
+      "summary": "环入口、追赶与闭环边",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "循环链表",
+        "数据结构绘制"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B07-C007",
+      "volume": "B07",
+      "title": "哈希表",
+      "summary": "逻辑Map的键值语义、行身份、查询与写回、覆盖计数及冲突教学边界",
+      "status": "ready",
+      "path": "book/07-structures/007-hash-map.md",
+      "tags": [
+        "哈希表",
+        "Map",
+        "键值",
+        "hash",
+        "覆盖",
+        "重复键"
+      ],
+      "dependsOn": [
+        "B05-C002",
+        "B05-C008"
+      ]
+    },
+    {
+      "id": "B07-C008",
+      "volume": "B07",
+      "title": "集合",
+      "summary": "成员关系与去重",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "集合",
+        "数据结构绘制"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B07-C009",
+      "volume": "B07",
+      "title": "二叉树",
+      "summary": "身份与解析方式、左右空子树、固定布局及到达/访问/返回的区别",
+      "status": "ready",
+      "path": "book/07-structures/009-binary-tree.md",
+      "tags": [
+        "二叉树",
+        "tree",
+        "空子树",
+        "层序",
+        "左右孩子"
+      ],
+      "dependsOn": [
+        "B05-C009",
+        "B05-C008"
+      ]
+    },
+    {
+      "id": "B07-C010",
+      "volume": "B07",
+      "title": "多叉树",
+      "summary": "孩子次序与宽树布局",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "多叉树",
+        "数据结构绘制"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B07-C011",
+      "volume": "B07",
+      "title": "图",
+      "summary": "有向/无向边身份、多重边、自环、权值、固定布局与发现/扩展分层",
+      "status": "ready",
+      "path": "book/07-structures/011-graph.md",
+      "tags": [
+        "图",
+        "graph",
+        "多重边",
+        "平行边",
+        "自环",
+        "邻接顺序"
+      ],
+      "dependsOn": [
+        "B05-C009",
+        "B05-C007"
+      ]
+    },
+    {
+      "id": "B07-C012",
+      "volume": "B07",
+      "title": "网格与矩阵",
+      "summary": "行列到几何、非正方输入、越界邻居、障碍与路径单位的可见契约",
+      "status": "ready",
+      "path": "book/07-structures/012-grid-matrix.md",
+      "tags": [
+        "网格",
+        "矩阵",
+        "grid",
+        "行列",
+        "越界",
+        "四邻域"
+      ],
+      "dependsOn": [
+        "B05-C009",
+        "B06-C013"
+      ]
+    },
+    {
+      "id": "B07-C013",
+      "volume": "B07",
+      "title": "堆与优先队列",
+      "summary": "树形与数组双视图同步",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "堆与优先队列",
+        "数据结构绘制"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B07-C014",
+      "volume": "B07",
+      "title": "字典树",
+      "summary": "字符边、终止标记与前缀路径",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "字典树",
+        "数据结构绘制"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B07-C015",
+      "volume": "B07",
+      "title": "并查集",
+      "summary": "代表元、合并与路径压缩",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "并查集",
+        "数据结构绘制"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B07-C016",
+      "volume": "B07",
+      "title": "递归调用栈",
+      "summary": "调用实例身份、参数与局部变量所有权、返回接收点和共享状态撤销",
+      "status": "ready",
+      "path": "book/07-structures/016-call-stack.md",
+      "tags": [
+        "递归调用栈",
+        "call-stack",
+        "caller",
+        "返回接收",
+        "共享引用"
+      ],
+      "dependsOn": [
+        "B07-C001",
+        "B05-C009",
+        "B05-C008"
+      ]
+    },
+    {
+      "id": "B07-C017",
+      "volume": "B07",
+      "title": "DP 表",
+      "summary": "状态维度、初值与未处理、依赖与候选、遍历次序及压缩存储版本",
+      "status": "ready",
+      "path": "book/07-structures/017-dp-table.md",
+      "tags": [
+        "DP表",
+        "dp-table",
+        "依赖",
+        "初值",
+        "压缩存储",
+        "版本"
+      ],
+      "dependsOn": [
+        "B07-C012",
+        "B05-C005",
+        "B05-C008"
+      ]
+    },
+    {
+      "id": "B07-C018",
+      "volume": "B07",
+      "title": "线段树与树状数组",
+      "summary": "区间覆盖、查询和更新路径",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "线段树与树状数组",
+        "数据结构绘制"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B08-C002",
+      "volume": "B08",
+      "title": "线性扫描与累计",
+      "summary": "逐项读取、写回、索引移动和终止",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "线性扫描与累计",
+        "算法族演示配方"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B08-C003",
+      "volume": "B08",
+      "title": "双指针",
+      "summary": "相向配对、同向读写、快慢引用与去重的不同移动/写回语义",
+      "status": "ready",
+      "path": "book/08-algorithms/003-two-pointers.md",
+      "tags": [
+        "双指针",
+        "two-pointers",
+        "相向",
+        "读写",
+        "快慢"
+      ],
+      "dependsOn": [
+        "B08-C001",
+        "B07-C002",
+        "B05-C004"
+      ]
+    },
+    {
+      "id": "B08-C004",
+      "volume": "B08",
+      "title": "二分查找",
+      "summary": "区间与mid、精确命中/lower/upper bound差异及答案二分的predicate子分镜",
+      "status": "ready",
+      "path": "book/08-algorithms/004-binary-search.md",
+      "tags": [
+        "二分查找",
+        "算法族演示配方",
+        "binary-search",
+        "设计检查点",
+        "二分",
+        "lower_bound",
+        "upper_bound",
+        "答案二分",
+        "predicate"
+      ],
+      "dependsOn": [
+        "B08-C001"
+      ]
+    },
+    {
+      "id": "B08-C005",
+      "volume": "B08",
+      "title": "滑动窗口",
+      "summary": "固定/最长/最短窗口提交时机、正数前提、lastSeen跳跃与计数单位",
+      "status": "ready",
+      "path": "book/08-algorithms/005-sliding-window.md",
+      "tags": [
+        "滑动窗口",
+        "算法族演示配方",
+        "sliding-window",
+        "设计检查点",
+        "固定窗口",
+        "最短覆盖",
+        "lastSeen",
+        "跳跃"
+      ],
+      "dependsOn": [
+        "B08-C001"
+      ]
+    },
+    {
+      "id": "B08-C006",
+      "volume": "B08",
+      "title": "前缀和与差分",
+      "summary": "n+1边界、区间求和、前缀频次的查询前插入禁忌与差分还原",
+      "status": "ready",
+      "path": "book/08-algorithms/006-prefix-difference.md",
+      "tags": [
+        "前缀和",
+        "差分",
+        "prefix-sum",
+        "空前缀",
+        "频次"
+      ],
+      "dependsOn": [
+        "B08-C001",
+        "B07-C002",
+        "B07-C007"
+      ]
+    },
+    {
+      "id": "B08-C007",
+      "volume": "B08",
+      "title": "哈希查找",
+      "summary": "补数、频次、最早/最近位置与一遍/两遍解法的独立事件时机",
+      "status": "ready",
+      "path": "book/08-algorithms/007-hash-lookup.md",
+      "tags": [
+        "哈希",
+        "hash",
+        "补数",
+        "一遍",
+        "两遍",
+        "更新时机"
+      ],
+      "dependsOn": [
+        "B08-C001",
+        "B07-C007"
+      ]
+    },
+    {
+      "id": "B08-C008",
+      "volume": "B08",
+      "title": "链表反转与重连",
+      "summary": "保存后继、单边改写、独立指针推进与循环头/中间态不变量",
+      "status": "ready",
+      "path": "book/08-algorithms/008-linked-list-reversal.md",
+      "tags": [
+        "链表反转",
+        "重连",
+        "reverse",
+        "next",
+        "保存后继"
+      ],
+      "dependsOn": [
+        "B08-C001",
+        "B07-C004"
+      ]
+    },
+    {
+      "id": "B08-C009",
+      "volume": "B08",
+      "title": "判环与相交",
+      "summary": "相遇、入口与共享身份",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "判环与相交",
+        "算法族演示配方"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B08-C010",
+      "volume": "B08",
+      "title": "栈与括号匹配",
+      "summary": "push/pop、匹配和失败",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "栈与括号匹配",
+        "算法族演示配方"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B08-C011",
+      "volume": "B08",
+      "title": "单调栈",
+      "summary": "先讲栈存什么；判空在读栈顶之前；一个 pop 对应一个结算；相等条件不可含糊；残留项说明含义",
+      "status": "ready",
+      "path": "book/08-algorithms/011-monotonic-stack.md",
+      "tags": [
+        "单调栈",
+        "算法族演示配方",
+        "monotonic-stack",
+        "设计检查点"
+      ],
+      "dependsOn": [
+        "B08-C001"
+      ]
+    },
+    {
+      "id": "B08-C012",
+      "volume": "B08",
+      "title": "队列与双端队列",
+      "summary": "FIFO、两端操作和窗口最值",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "队列与双端队列",
+        "算法族演示配方"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B08-C013",
+      "volume": "B08",
+      "title": "基础比较排序",
+      "summary": "冒泡交换、选择候选和插入持有/搬移的变体分镜与稳定性",
+      "status": "ready",
+      "path": "book/08-algorithms/013-comparison-sorts.md",
+      "tags": [
+        "排序",
+        "sort",
+        "冒泡",
+        "选择排序",
+        "插入排序",
+        "稳定性"
+      ],
+      "dependsOn": [
+        "B08-C001",
+        "B07-C002"
+      ]
+    },
+    {
+      "id": "B08-C014",
+      "volume": "B08",
+      "title": "归并排序",
+      "summary": "分治返回、两路读取与写回",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "归并排序",
+        "算法族演示配方"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B08-C015",
+      "volume": "B08",
+      "title": "快速排序",
+      "summary": "枢轴、分区与递归边界",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "快速排序",
+        "算法族演示配方"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B08-C016",
+      "volume": "B08",
+      "title": "堆操作与堆排序",
+      "summary": "比较孩子、下沉与有序尾部",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "堆操作与堆排序",
+        "算法族演示配方"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B08-C017",
+      "volume": "B08",
+      "title": "树遍历",
+      "summary": "前中后序记录时机、显式栈、层界与子返回聚合的差异",
+      "status": "ready",
+      "path": "book/08-algorithms/017-tree-traversal.md",
+      "tags": [
+        "树遍历",
+        "中序",
+        "后序",
+        "层序",
+        "聚合",
+        "height"
+      ],
+      "dependsOn": [
+        "B08-C001",
+        "B07-C009",
+        "B07-C016"
+      ]
+    },
+    {
+      "id": "B08-C018",
+      "volume": "B08",
+      "title": "二叉搜索树操作",
+      "summary": "搜索分支、插删和后继替换",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "二叉搜索树操作",
+        "算法族演示配方"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B08-C019",
+      "volume": "B08",
+      "title": "DFS",
+      "summary": "全局visited、onPath与回溯、显式栈次序和连通块外层扫描",
+      "status": "ready",
+      "path": "book/08-algorithms/019-dfs.md",
+      "tags": [
+        "DFS",
+        "深度优先",
+        "连通块",
+        "onPath",
+        "显式栈"
+      ],
+      "dependsOn": [
+        "B08-C001",
+        "B07-C011",
+        "B07-C016"
+      ]
+    },
+    {
+      "id": "B08-C020",
+      "volume": "B08",
+      "title": "BFS",
+      "summary": "发现与扩展是两种事件；出队与访问分步；逐个邻居判断；层边界与距离来源；空队列解释范围",
+      "status": "ready",
+      "path": "book/08-algorithms/020-bfs.md",
+      "tags": [
+        "BFS",
+        "算法族演示配方",
+        "bfs",
+        "设计检查点"
+      ],
+      "dependsOn": [
+        "B08-C001"
+      ]
+    },
+    {
+      "id": "B08-C021",
+      "volume": "B08",
+      "title": "拓扑排序",
+      "summary": "入度、队列与环检测",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "拓扑排序",
+        "算法族演示配方"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B08-C022",
+      "volume": "B08",
+      "title": "最短路",
+      "summary": "BFS/0-1 BFS/Dijkstra/Bellman-Ford前提、松弛、过期候选与前驱恢复",
+      "status": "ready",
+      "path": "book/08-algorithms/022-shortest-path.md",
+      "tags": [
+        "最短路",
+        "Dijkstra",
+        "Bellman-Ford",
+        "0-1 BFS",
+        "松弛",
+        "过期"
+      ],
+      "dependsOn": [
+        "B08-C001",
+        "B07-C011"
+      ]
+    },
+    {
+      "id": "B08-C023",
+      "volume": "B08",
+      "title": "并查集算法",
+      "summary": "查找、压缩、秩比较与合并",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "并查集算法",
+        "算法族演示配方"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B08-C024",
+      "volume": "B08",
+      "title": "回溯枚举",
+      "summary": "选择与递归分开；终止与结果复制分开；剪枝展示具体约束；返回和撤销不是一步；递归树与调用栈区别",
+      "status": "ready",
+      "path": "book/08-algorithms/024-backtracking.md",
+      "tags": [
+        "回溯枚举",
+        "算法族演示配方",
+        "backtracking",
+        "设计检查点"
+      ],
+      "dependsOn": [
+        "B08-C001"
+      ]
+    },
+    {
+      "id": "B08-C025",
+      "volume": "B08",
+      "title": "线性 DP",
+      "summary": "状态解释、转移、写回与答案",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "线性 DP",
+        "算法族演示配方"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B08-C026",
+      "volume": "B08",
+      "title": "网格与路径 DP",
+      "summary": "状态与输入分开；边界初始化有依据；读取依赖再计算；遍历顺序和覆盖说明；提取答案独立展示",
+      "status": "ready",
+      "path": "book/08-algorithms/026-grid-dp.md",
+      "tags": [
+        "网格与路径 DP",
+        "算法族演示配方",
+        "grid-dp",
+        "设计检查点"
+      ],
+      "dependsOn": [
+        "B08-C001"
+      ]
+    },
+    {
+      "id": "B08-C027",
+      "volume": "B08",
+      "title": "背包 DP",
+      "summary": "0/1与完全的依赖版本、计数顺序、初值、容量方向和物品恢复",
+      "status": "ready",
+      "path": "book/08-algorithms/027-knapsack.md",
+      "tags": [
+        "背包",
+        "knapsack",
+        "0/1",
+        "完全背包",
+        "组合",
+        "排列"
+      ],
+      "dependsOn": [
+        "B08-C001",
+        "B07-C017"
+      ]
+    },
+    {
+      "id": "B08-C028",
+      "volume": "B08",
+      "title": "子序列与区间 DP",
+      "summary": "子问题顺序、候选与最优选择",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "子序列与区间 DP",
+        "算法族演示配方"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B08-C029",
+      "volume": "B08",
+      "title": "贪心与区间",
+      "summary": "调度/合并/覆盖的排序依据、端点相等、候选提交与缺口失败",
+      "status": "ready",
+      "path": "book/08-algorithms/029-greedy-intervals.md",
+      "tags": [
+        "贪心",
+        "区间",
+        "greedy",
+        "调度",
+        "合并",
+        "覆盖"
+      ],
+      "dependsOn": [
+        "B08-C001",
+        "B05-C006"
+      ]
+    },
+    {
+      "id": "B08-C030",
+      "volume": "B08",
+      "title": "字符串匹配",
+      "summary": "对齐、失配与复用信息",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "字符串匹配",
+        "算法族演示配方"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B08-C031",
+      "volume": "B08",
+      "title": "位运算",
+      "summary": "位权、掩码和中间结果",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "位运算",
+        "算法族演示配方"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B08-C032",
+      "volume": "B08",
+      "title": "分治",
+      "summary": "子问题、合并与返回",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "分治",
+        "算法族演示配方"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B09-C009",
+      "volume": "B09",
+      "title": "过渡中断与跳步",
+      "summary": "最新目标优先、命名过渡取消、异步版本失效及运行时motion模式切换",
+      "status": "ready",
+      "path": "book/09-rendering/009-interruption-seek.md",
+      "tags": [
+        "过渡中断",
+        "seek",
+        "interrupt",
+        "epoch",
+        "reduced-motion"
+      ],
+      "dependsOn": [
+        "B09-C001",
+        "B09-C003",
+        "B09-C008"
+      ]
+    },
+    {
+      "id": "B09-C010",
+      "volume": "B09",
+      "title": "身份与复制",
+      "summary": "节点、槽位和数据复制的 ID 策略",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "身份与复制",
+        "动画与渲染实现"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B09-C011",
+      "volume": "B09",
+      "title": "退场生命周期",
+      "summary": "退出与有效语义集合分离、同key重入、父子过渡和空目标清理",
+      "status": "ready",
+      "path": "book/09-rendering/011-exit-lifecycle.md",
+      "tags": [
+        "退场",
+        "exit",
+        "重入",
+        "生命周期",
+        "透明残留"
+      ],
+      "dependsOn": [
+        "B09-C009"
+      ]
+    },
+    {
+      "id": "B09-C012",
+      "volume": "B09",
+      "title": "渲染器接口",
+      "summary": "分层边界与错误数据防御",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "渲染器接口",
+        "动画与渲染实现"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B10-C002",
+      "volume": "B10",
+      "title": "模块与组件边界",
+      "summary": "App 编排、feature、renderer 的职责",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "模块与组件边界",
+        "工程架构与状态管理"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B10-C003",
+      "volume": "B10",
+      "title": "类型与契约演进",
+      "summary": "可选字段、版本迁移和类型安全",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "类型与契约演进",
+        "工程架构与状态管理"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B10-C004",
+      "volume": "B10",
+      "title": "播放器状态机",
+      "summary": "播放、暂停、拖拽、结束和重置",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "播放器状态机",
+        "工程架构与状态管理"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B10-C005",
+      "volume": "B10",
+      "title": "解法注册与输入重算",
+      "summary": "真实输入到代码/快照的纯函数管线",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "解法注册与输入重算",
+        "工程架构与状态管理"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B10-C006",
+      "volume": "B10",
+      "title": "偏好持久化",
+      "summary": "语言、速度、缓存失效与回退",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "偏好持久化",
+        "工程架构与状态管理"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B10-C007",
+      "volume": "B10",
+      "title": "错误处理边界",
+      "summary": "解析、计算、网络与 UI 故障隔离",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "错误处理边界",
+        "工程架构与状态管理"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B11-C012",
+      "volume": "B11",
+      "title": "步骤语义测试",
+      "summary": "测事件顺序而非只有字段；快照互不污染；布局纯函数可复现；最终状态有算法对照；验证范围如实说明",
+      "status": "ready",
+      "path": "book/11-testing/012-semantic-tests.md",
+      "tags": [
+        "步骤语义测试",
+        "测试、质量与验收",
+        "semantic-tests",
+        "设计检查点"
+      ],
+      "dependsOn": [
+        "B11-C006"
+      ]
+    },
+    {
+      "id": "B11-C013",
+      "volume": "B11",
+      "title": "视觉回归",
+      "summary": "测 SVG 实际屏幕面积；测内容而非背景；屏幕字号乘总缩放；跳步和返回检查稳定性；跨尺寸与降级证据",
+      "status": "ready",
+      "path": "book/11-testing/013-visual-regression.md",
+      "tags": [
+        "视觉回归",
+        "测试、质量与验收",
+        "visual-regression",
+        "设计检查点"
+      ],
+      "dependsOn": [
+        "B11-C006"
+      ]
+    },
+    {
+      "id": "B11-C014",
+      "volume": "B11",
+      "title": "性质与随机测试",
+      "summary": "输入生成、算法对照和结构不变量",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "性质与随机测试",
+        "测试、质量与验收"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B11-C015",
+      "volume": "B11",
+      "title": "无障碍测试",
+      "summary": "键盘、对比度、读屏和减少动效",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "无障碍测试",
+        "测试、质量与验收"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B11-C016",
+      "volume": "B11",
+      "title": "证据评审",
+      "summary": "自动化能证明什么、人工补哪些证据",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "证据评审",
+        "测试、质量与验收"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B12-C002",
+      "volume": "B12",
+      "title": "GitHub Pages 工作流",
+      "summary": "base 路径、权限和发布验证",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "GitHub Pages 工作流",
+        "仓库展示与发布运维"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B12-C003",
+      "volume": "B12",
+      "title": "静态资源与资产",
+      "summary": "二维码、字体和构建后路径",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "静态资源与资产",
+        "仓库展示与发布运维"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B12-C004",
+      "volume": "B12",
+      "title": "双语 README",
+      "summary": "互链、结构、英文默认与同步",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "双语 README",
+        "仓库展示与发布运维"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B12-C005",
+      "volume": "B12",
+      "title": "仓库描述与 Topics",
+      "summary": "配置、验证和 API 失败处理",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "仓库描述与 Topics",
+        "仓库展示与发布运维"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B12-C006",
+      "volume": "B12",
+      "title": "回滚与线上故障",
+      "summary": "部署失败诊断和回滚证据",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "回滚与线上故障",
+        "仓库展示与发布运维"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B13-C004",
+      "volume": "B13",
+      "title": "链表反转全案例",
+      "summary": "含重复值的三节点22帧蓝图、元素区域、边表、流向及语义测试",
+      "status": "ready",
+      "path": "book/13-examples/004-linked-list-reversal.md",
+      "tags": [
+        "链表反转",
+        "案例",
+        "逐帧",
+        "断链",
+        "reverse"
+      ],
+      "dependsOn": [
+        "B08-C008",
+        "B05-C009",
+        "B05-C006"
+      ]
+    },
+    {
+      "id": "B13-C005",
+      "volume": "B13",
+      "title": "BFS 全案例",
+      "summary": "图与队列联动，含已访问分支",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "BFS 全案例",
+        "完整案例与反例库"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B13-C006",
+      "volume": "B13",
+      "title": "滑动窗口全案例",
+      "summary": "多次收缩的逐帧因果链",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "滑动窗口全案例",
+        "完整案例与反例库"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B13-C007",
+      "volume": "B13",
+      "title": "DP 全案例",
+      "summary": "初始化、公式代入、写回与答案",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "DP 全案例",
+        "完整案例与反例库"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B13-C008",
+      "volume": "B13",
+      "title": "回溯全案例",
+      "summary": "成功、剪枝、返回和撤销",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "回溯全案例",
+        "完整案例与反例库"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B13-C009",
+      "volume": "B13",
+      "title": "看不懂的画布诊断",
+      "summary": "小字、散点、跳步与箭头错误对照",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "看不懂的画布诊断",
+        "完整案例与反例库"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B14-C001",
+      "volume": "B14",
+      "title": "演示规模与预算",
+      "summary": "大输入提示、内存预算和不静默截断",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "演示规模与预算",
+        "性能、无障碍与规模化"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B14-C002",
+      "volume": "B14",
+      "title": "快照内存与计算",
+      "summary": "持久化结构、按需生成与确定性",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "快照内存与计算",
+        "性能、无障碍与规模化"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B14-C003",
+      "volume": "B14",
+      "title": "渲染性能",
+      "summary": "DOM 数量、帧预算和测量",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "渲染性能",
+        "性能、无障碍与规模化"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B14-C004",
+      "volume": "B14",
+      "title": "键盘操作与焦点",
+      "summary": "快捷键、文本输入和弹窗焦点",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "键盘操作与焦点",
+        "性能、无障碍与规模化"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B14-C005",
+      "volume": "B14",
+      "title": "语义与读屏",
+      "summary": "图形替代文本和步骤播报",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "语义与读屏",
+        "性能、无障碍与规模化"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B14-C006",
+      "volume": "B14",
+      "title": "颜色与对比度",
+      "summary": "不只靠颜色表达和色觉差异",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "颜色与对比度",
+        "性能、无障碍与规模化"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B14-C007",
+      "volume": "B14",
+      "title": "触屏与小屏",
+      "summary": "手势、阅读和可操作性",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "触屏与小屏",
+        "性能、无障碍与规模化"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B15-C002",
+      "volume": "B15",
+      "title": "统一术语表",
+      "summary": "算法对象、视觉对象与工程术语映射",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "统一术语表",
+        "附录与追踪表"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B15-C003",
+      "volume": "B15",
+      "title": "规则与验收追踪",
+      "summary": "本轮100条动画细节的稳定规则ID、负责章节、模板和验证入口",
+      "status": "ready",
+      "path": "book/15-appendix/003-rule-index.md",
+      "tags": [
+        "100项",
+        "规则索引",
+        "动画",
+        "追踪"
+      ],
+      "dependsOn": [
+        "B00-C001"
+      ]
+    },
+    {
+      "id": "B15-C004",
+      "volume": "B15",
+      "title": "迁移与兼容清单",
+      "summary": "旧路径、新路径和 ID 生命周期",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "迁移与兼容清单",
+        "附录与追踪表"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B15-C005",
+      "volume": "B15",
+      "title": "规范变更记录",
+      "summary": "按影响范围追踪规则演化",
+      "status": "planned",
+      "path": null,
+      "tags": [
+        "规范变更记录",
+        "附录与追踪表"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "B04-C011",
+      "volume": "B04",
+      "title": "拆步判定表与事件审查工作流",
+      "summary": "从真实代码抽取读写事件，审查原子操作、短路、提交时机与信息增量",
+      "status": "ready",
+      "path": "book/04-storyboard/011-step-design.md",
+      "tags": [
+        "拆步",
+        "判定表",
+        "step-design",
+        "短路",
+        "读写集合"
+      ],
+      "dependsOn": [
+        "B04-C003",
+        "B04-C008"
+      ]
+    },
+    {
+      "id": "B05-C009",
+      "volume": "B05",
+      "title": "画布元素字典与生命周期设计",
+      "summary": "按身份、职责、区域、样式来源、端口与生命周期定义可见对象",
+      "status": "ready",
+      "path": "book/05-visual-language/009-element-design.md",
+      "tags": [
+        "元素字典",
+        "生命周期",
+        "element-design",
+        "画布",
+        "语义层"
+      ],
+      "dependsOn": [
+        "B05-C002",
+        "B05-C003"
+      ]
+    },
+    {
+      "id": "B11-C017",
+      "volume": "B11",
+      "title": "画布逐帧审查协议",
+      "summary": "代表帧语义、对象对遮挡、坐标测量、非顺序目标一致性与resize证据",
+      "status": "ready",
+      "path": "book/11-testing/017-canvas-review.md",
+      "tags": [
+        "画布审查",
+        "canvas-review",
+        "遮挡",
+        "非顺序",
+        "resize"
+      ],
+      "dependsOn": [
+        "B11-C013",
+        "B06-C014"
+      ]
+    },
+    {
+      "id": "B08-C033",
+      "volume": "B08",
+      "title": "题型识别与解法变体选型",
+      "summary": "先辨真实解法、前提和变体开关，再按语义里程碑选配方与对照",
+      "status": "ready",
+      "path": "book/08-algorithms/033-solution-selection.md",
+      "tags": [
+        "题型",
+        "选型",
+        "解法变体",
+        "solution-design",
+        "多解法"
+      ],
+      "dependsOn": [
+        "B08-C001",
+        "B01-C005"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "new-project",
+      "title": "新建项目：基线、产品、数据与执行流程",
+      "chapters": [
+        "B00-C001",
+        "B03-C001",
+        "B02-C001",
+        "B02-C002",
+        "B01-C001",
+        "B10-C001",
+        "B01-C002",
+        "B11-C001",
+        "B11-C003",
+        "B11-C004",
+        "B11-C005",
+        "B11-C006"
+      ]
+    },
+    {
+      "id": "storyboard",
+      "title": "分镜规划：因果链、解说、算法配方与案例",
+      "chapters": [
+        "B00-C001",
+        "B04-C001",
+        "B04-C003",
+        "B04-C004",
+        "B08-C001",
+        "B13-C002",
+        "B04-C008",
+        "B04-C006",
+        "B04-C007",
+        "B04-C009",
+        "B04-C011",
+        "B08-C033"
+      ]
+    },
+    {
+      "id": "canvas",
+      "title": "画布设计：元素、数据流、图例、布局与实际字号",
+      "chapters": [
+        "B00-C001",
+        "B06-C001",
+        "B05-C002",
+        "B05-C003",
+        "B05-C001",
+        "B06-C002",
+        "B06-C004",
+        "B06-C008",
+        "B07-C001",
+        "B05-C004",
+        "B05-C005",
+        "B05-C007",
+        "B06-C013",
+        "B06-C014",
+        "B06-C015",
+        "B05-C009",
+        "B05-C006",
+        "B05-C008"
+      ]
+    },
+    {
+      "id": "rendering",
+      "title": "动画实现：数据契约、分层渲染与降级",
+      "chapters": [
+        "B00-C001",
+        "B09-C001",
+        "B09-C002",
+        "B09-C003",
+        "B09-C004",
+        "B09-C005",
+        "B09-C006",
+        "B09-C007",
+        "B07-C001",
+        "B09-C008",
+        "B02-C003",
+        "B06-C013",
+        "B06-C015",
+        "B09-C009",
+        "B09-C011"
+      ]
+    },
+    {
+      "id": "testing",
+      "title": "测试验收：门禁、用例、证据与失败闭环",
+      "chapters": [
+        "B00-C001",
+        "B11-C001",
+        "B11-C006",
+        "B11-C008",
+        "B11-C009",
+        "B11-C007",
+        "B11-C011",
+        "B11-C002",
+        "B11-C012",
+        "B11-C013",
+        "B11-C017"
+      ]
+    },
+    {
+      "id": "data",
+      "title": "题目获取、缓存和故障排查",
+      "chapters": [
+        "B00-C001",
+        "B03-C001",
+        "B03-C002",
+        "B03-C003",
+        "B03-C004"
+      ]
+    },
+    {
+      "id": "publishing",
+      "title": "仓库展示、发布与最终交付",
+      "chapters": [
+        "B00-C001",
+        "B10-C001",
+        "B12-C001",
+        "B01-C010",
+        "B11-C001",
+        "B11-C002"
+      ]
+    },
+    {
+      "id": "authoring",
+      "title": "扩写本书：组织、写作、目录和兼容",
+      "chapters": [
+        "B00-C001",
+        "B00-C002",
+        "B00-C003",
+        "B00-C004"
+      ]
+    },
+    {
+      "id": "examples",
+      "title": "两数之和：完整交付和细分哈希分镜",
+      "chapters": [
+        "B00-C001",
+        "B13-C001",
+        "B13-C002",
+        "B13-C003"
+      ]
+    },
+    {
+      "id": "detailed-animation",
+      "title": "逐专题细化动画：100项操作/示例/验证检查点",
+      "chapters": [
+        "B04-C008",
+        "B04-C006",
+        "B04-C007",
+        "B04-C009",
+        "B05-C004",
+        "B05-C005",
+        "B05-C007",
+        "B06-C013",
+        "B06-C015",
+        "B06-C014",
+        "B07-C002",
+        "B07-C004",
+        "B08-C004",
+        "B08-C005",
+        "B08-C011",
+        "B08-C020",
+        "B08-C024",
+        "B08-C026",
+        "B11-C012",
+        "B11-C013"
+      ]
+    },
+    {
+      "id": "animation-checklist",
+      "title": "100条动画设计检查点与实现证据索引",
+      "chapters": [
+        "B15-C003"
+      ]
+    },
+    {
+      "id": "step-design",
+      "title": "专项拆步：事件抽取、原子操作与失败路径审查",
+      "chapters": [
+        "B04-C011",
+        "B04-C007"
+      ]
+    },
+    {
+      "id": "element-design",
+      "title": "专项元素设计：字典、生命周期、空值与结果",
+      "chapters": [
+        "B05-C009",
+        "B05-C008",
+        "B05-C006"
+      ]
+    },
+    {
+      "id": "linked-list-reversal",
+      "title": "链表反转：结构、重连配方与完整逐帧案例",
+      "chapters": [
+        "B13-C004"
+      ]
+    },
+    {
+      "id": "tree-canvas",
+      "title": "树画布：身份、左右空子树与辅助引用",
+      "chapters": [
+        "B07-C009"
+      ]
+    },
+    {
+      "id": "graph-canvas",
+      "title": "图画布：边身份、权值与发现/扩展",
+      "chapters": [
+        "B07-C011"
+      ]
+    },
+    {
+      "id": "grid-canvas",
+      "title": "网格与DP画布：行列、边界、依赖和版本",
+      "chapters": [
+        "B07-C012",
+        "B07-C017"
+      ]
+    },
+    {
+      "id": "canvas-review",
+      "title": "画布审查：语义、测量、遮挡与非顺序操作",
+      "chapters": [
+        "B11-C017"
+      ]
+    },
+    {
+      "id": "recursion-canvas",
+      "title": "递归画布：调用帧、返回接收与共享状态",
+      "chapters": [
+        "B07-C016"
+      ]
+    },
+    {
+      "id": "playback-interruption",
+      "title": "动画压力场景：中断、跳步、退场重入与模式切换",
+      "chapters": [
+        "B09-C009",
+        "B09-C011"
+      ]
+    },
+    {
+      "id": "solution-design",
+      "title": "解法选型：题意前提、变体开关与语义对照",
+      "chapters": [
+        "B08-C033"
+      ]
+    },
+    {
+      "id": "array-recipes",
+      "title": "数组配方：双指针、前缀差分与哈希",
+      "chapters": [
+        "B08-C003",
+        "B08-C006",
+        "B08-C007"
+      ]
+    },
+    {
+      "id": "sorting-recipes",
+      "title": "排序配方：冒泡、选择与插入的不同事件",
+      "chapters": [
+        "B08-C013"
+      ]
+    },
+    {
+      "id": "traversal-recipes",
+      "title": "遍历配方：树序、DFS与BFS",
+      "chapters": [
+        "B08-C017",
+        "B08-C019",
+        "B08-C020"
+      ]
+    },
+    {
+      "id": "shortest-path-recipes",
+      "title": "最短路配方：权值前提、松弛与过期候选",
+      "chapters": [
+        "B08-C022"
+      ]
+    },
+    {
+      "id": "knapsack-recipes",
+      "title": "背包配方：复用、方向、目标与计数",
+      "chapters": [
+        "B08-C027"
+      ]
+    },
+    {
+      "id": "interval-recipes",
+      "title": "区间配方：调度、合并与覆盖",
+      "chapters": [
+        "B08-C029"
+      ]
+    }
+  ],
+  "legacy": [
+    {
+      "path": "references/01-quality-targets.md",
+      "chapters": [
+        "B11-C003",
+        "B11-C004",
+        "B11-C005"
+      ]
+    },
+    {
+      "path": "references/02-website-requirements-catalog.md",
+      "chapters": [
+        "B01-C003",
+        "B01-C004",
+        "B01-C005",
+        "B01-C006",
+        "B01-C007",
+        "B01-C008",
+        "B01-C009",
+        "B01-C010"
+      ]
+    },
+    {
+      "path": "references/03-testing-and-acceptance-standard.md",
+      "chapters": [
+        "B11-C006"
+      ]
+    },
+    {
+      "path": "references/04-acceptance-rubric.md",
+      "chapters": [
+        "B11-C007"
+      ]
+    },
+    {
+      "path": "references/05-progressive-delivery-plan.md",
+      "chapters": [
+        "B02-C002"
+      ]
+    },
+    {
+      "path": "references/06-playwright-acceptance-matrix.md",
+      "chapters": [
+        "B11-C008",
+        "B11-C009",
+        "B11-C010"
+      ]
+    },
+    {
+      "path": "references/07-leetcode-data-source.md",
+      "chapters": [
+        "B03-C002",
+        "B03-C003",
+        "B03-C004"
+      ]
+    },
+    {
+      "path": "references/08-animation-motion-design.md",
+      "chapters": [
+        "B04-C002",
+        "B09-C001",
+        "B04-C003",
+        "B13-C002",
+        "B09-C002",
+        "B05-C001",
+        "B06-C002",
+        "B09-C003",
+        "B09-C004",
+        "B09-C005",
+        "B09-C006",
+        "B09-C007",
+        "B07-C001",
+        "B09-C008",
+        "B05-C002",
+        "B05-C003",
+        "B04-C004",
+        "B08-C001",
+        "B13-C003",
+        "B02-C003",
+        "B11-C011",
+        "B15-C001"
+      ]
+    },
+    {
+      "path": "references/09-layout-visual-design.md",
+      "chapters": [
+        "B06-C003",
+        "B06-C004",
+        "B06-C005",
+        "B06-C006",
+        "B06-C007",
+        "B06-C008",
+        "B06-C009",
+        "B06-C010",
+        "B06-C011",
+        "B06-C012"
+      ]
+    }
+  ]
+}
