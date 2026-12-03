@@ -8,16 +8,18 @@
 
 - B1：一票否决项为 0
 - B2：`npm run lint`、`npm run type-check`、`npm run build`、`npm run test:coverage`、`npm run test:e2e` 全部 exit code = 0
-- B3：Playwright 必过集合（16 条编号验收 + 3 条几何 E2E）100% 通过
-- B4：`ACCEPTANCE_CHECKLIST.md` 中 AC-001~AC-025 全部 PASS（仅 AC-006 可在无多解法时标注 N/A；AC-023 动效证据见 `docs/ANIMATION_SPEC.md`，AC-024 证据见 `npm run qa:repo` 输出，AC-025 证据见 `problemText.ts` 与 E2E-016）
+- B3：Playwright 必过集合（18 条编号验收 + 3 条几何 E2E）100% 通过
+- B4：`ACCEPTANCE_CHECKLIST.md` 中 AC-001~AC-025 全部 PASS（仅 AC-006 可在无多解法时标注 N/A；AC-023 动效证据见 `docs/ANIMATION_SPEC.md`，AC-024 证据见 `npm run qa:repo` 输出，AC-025 证据见 `problemText.ts` 与 E2E-018）
 - B5：P0/P1 缺陷数为 0
 - B6：Rubric 综合分 >= 80
-- B7：证据完整（命令输出、关键截图、缺陷闭环记录）
+- B7：证据完整（命令输出、关键截图、缺陷闭环记录、`gh repo view` 元数据、双语界面与切换状态）
 
 判定规则：
 
 - B1-B7 全部满足：`PASS`
 - 任一 Gate 失败：`FAIL`
+
+AC-023 教学层证据需写入 `docs/ANIMATION_SPEC.md`；AC-024 元数据附 `gh repo view` 输出；AC-025 附双语文案与交互状态证据。
 
 ## 一票否决
 
@@ -59,6 +61,10 @@ npm run qa:full
 npm run qa:repo
 ```
 
+最终发布前使用 `npm run qa:full:release`，依次验证远端 GitHub 元数据与全部本地质量门禁。
+
+`qa:repo` 用于验证 GitHub description/topics/homepage，需在 GitHub 仓库已创建且 `gh` 已登录（或配置 `GH_TOKEN`）后单独运行；它不包含在 `qa:full` 中。发布顺序为：创建并配置仓库元数据 → `npm run qa:repo` → `npm run qa:full` → 推送触发 Pages workflow。若 workflow 的 `GITHUB_TOKEN` 无法读取仓库元数据，须修正最小必要的仓库权限，不能将其记作应用构建失败。
+
 ## 失败闭环（FAIL 后必须循环）
 
 若结论为 `FAIL`，必须执行以下循环，直到 `PASS`：
@@ -74,3 +80,6 @@ npm run qa:repo
 
 - flaky 用例最多重试 2 次；仍失败按真实缺陷处理
 - 禁止跳过失败 Gate 直接结束任务
+## 双语合并验收口径
+
+18 条编号E2E（E2E-001～E2E-018）与3条几何测试均需通过。AC-025包含English/简体中文UI与偏好/演示状态保持（E2E-016/E2E-017）及完整独立题目弹窗（E2E-018）。AC-024包含GitHub Pages首页URL。Star用固定时钟检查1800s缓存与失败冷却；完整发布执行`npm run qa:full:release`。

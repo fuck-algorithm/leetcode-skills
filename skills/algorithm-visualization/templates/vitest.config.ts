@@ -7,7 +7,7 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./tests/setup.ts'],
-    include: ['tests/unit/**/*.{test,spec}.{ts,tsx}'],
+    include: ['tests/unit/**/*.{test,spec}.{ts,tsx}', 'services/**/*.test.ts'],
     coverage: {
       reporter: ['text', 'json'],
       // 覆盖率约束聚焦纯逻辑层；UI 组件由 Playwright 验收用例覆盖。

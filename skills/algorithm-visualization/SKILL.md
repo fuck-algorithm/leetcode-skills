@@ -50,6 +50,8 @@ node "${CLAUDE_SKILL_DIR}/scripts/book.mjs" show B05-C003
 
 脚本仅列 ID、摘要、路径和依赖，不自动灌入正文。安装后用 `${CLAUDE_SKILL_DIR}` 定位资源；不要写死仓库相对路径。旧 `references/01`～`09` 仅是兼容导航，新内容维护在 book 中。
 
+默认UI为English，支持简体中文及偏好持久化；切换语言不重置输入、步骤、播放、弹窗和镜头。AC-025同时包含双语UI（E2E-016/017）与独立题目弹窗（E2E-018）。
+
 ## 核心执行顺序
 
 1. **输入与题面**：用户提供题号或 slug，其余优先自动获取。读 [B03-C001 输入前置](book/03-data/001-input-prerequisites.md)；抓取输出保存 JSON，不能丢弃。
@@ -92,7 +94,7 @@ node "${CLAUDE_SKILL_DIR}/scripts/book.mjs" show B05-C003
 
 ## 验收与失败闭环
 
-最终结论只有 PASS / FAIL；以 [B11-C001 最终口径](book/11-testing/001-final-acceptance.md) 为准：B1–B7 全满足、AC-001 ~ AC-025 全部通过、16 条编号验收及 3 条几何 E2E 必过、无 P0/P1、Rubric ≥80 且证据完整，才可 PASS。
+最终结论只有 PASS / FAIL；以 [B11-C001 最终口径](book/11-testing/001-final-acceptance.md) 为准：B1–B7 全满足、AC-001 ~ AC-025 全部通过、18 条编号验收及 3 条几何 E2E 必过、无 P0/P1、Rubric ≥80 且证据完整，才可 PASS。
 
 失败按 [B11-C002](book/11-testing/002-failure-loop.md) 记录证据、定级、修复、回归并复判；不能吞失败或把未执行标通过。交付说明改动、实测命令与结果、验收结论、未完成项及阻塞。
 

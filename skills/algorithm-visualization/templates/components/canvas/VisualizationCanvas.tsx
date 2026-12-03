@@ -12,6 +12,7 @@ import { fitCamera } from '../../features/animation/coordinates';
 import { solutionBounds } from '../../features/animation/sceneBounds';
 
 type Props = {
+  locale: 'en' | 'zh-CN';
   data: ProblemData | null;
   step: AlgorithmStep;
   solution: SolutionDefinition;
@@ -25,7 +26,7 @@ const MARKERS = [
   { id: 'pointer-arrow', color: '#6b7f79' }
 ] as const;
 
-export function VisualizationCanvas({ data, step, solution, speed = 1 }: Props) {
+export function VisualizationCanvas({ locale, data, step, solution, speed = 1 }: Props) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const sceneRef = useRef<SVGGElement | null>(null);
   const zoomLayerRef = useRef<SVGGElement | null>(null);
@@ -37,13 +38,18 @@ export function VisualizationCanvas({ data, step, solution, speed = 1 }: Props) 
   }, [bounds, viewport]);
 
   const summary = useMemo(
-    () => `${solution.name} - Step ${step.id + 1}: ${step.title}`,
-    [solution.name, step.id, step.title]
+    () => `${locale === 'en' ? solution.nameEn ?? solution.name : solution.name} - ${locale === 'en' ? 'Step' : '步骤'} ${step.id + 1}: ${locale === 'en' ? step.titleEn ?? step.title : step.title}`,
+    [locale, solution.name, solution.nameEn, step.id, step.title, step.titleEn]
   );
-  const legend = useMemo(() => resolveLegend(step.frame), [step.frame]);
-  const metrics = useMemo(() => deriveMetrics(step.frame), [step.frame]);
-  const operation = operationLabel(step.operation);
-  const narration = step.narration ?? step.description;
+  const legend = useMemo(() => resolveLegend(step.frame, locale), [step.frame, locale]);
+  const metrics = useMemo(() => deriveMetrics(step.frame, locale), [step.frame, locale]);
+  const operation = operationLabel(step.operation, locale);
+  const narration = locale === 'en'
+    ? step.narrationEn ?? step.descriptionEn ?? ''
+    : step.narration ?? step.description;
+  const localize = (value: string | { 'zh-CN': string; en: string }) => typeof value === 'string' ? value : value[locale];
+  const notes = locale === 'en' ? step.frame.notesEn ?? [] : step.frame.notes;
+  const t = (english: string, chinese: string) => locale === 'en' ? english : chinese;
 
   useEffect(() => {
     const svg = svgRef.current;
@@ -86,9 +92,10 @@ export function VisualizationCanvas({ data, step, solution, speed = 1 }: Props) 
       d3.select(sceneRef.current),
       step.frame,
       speed,
-      prefersReducedMotion()
+      prefersReducedMotion(),
+      locale
     );
-  }, [step, speed]);
+  }, [step, speed, locale]);
 
   return (
     <div
@@ -128,7 +135,7 @@ export function VisualizationCanvas({ data, step, solution, speed = 1 }: Props) 
             </marker>
           ))}
         </defs>
-        <g ref={zoomLayerRef}>
+        <g ref={zoomLayerRef} className="zoom-layer">
           <rect className="canvas-backdrop" x={-2000} y={-2000} width={5200} height={4720} />
           <g ref={sceneRef} className="scene-camera" data-testid="scene-camera"
             transform={`translate(${camera.x},${camera.y}) scale(${camera.scale})`}>
@@ -146,9 +153,9 @@ export function VisualizationCanvas({ data, step, solution, speed = 1 }: Props) 
           {narration}
         </p>
         <div className="canvas-notes" data-testid="canvas-notes">
-          {step.frame.notes.map((note, index) => (
+          {notes.map((note, index) => (
             <span key={`${index}-${note}`} className="note-item">
-              {note}
+              {localize(note)}
             </span>
           ))}
         </div>
@@ -156,7 +163,7 @@ export function VisualizationCanvas({ data, step, solution, speed = 1 }: Props) 
 
       <div className="canvas-meta-row">
         <div className="canvas-legend" data-testid="canvas-legend">
-          <span className="legend-title">图例</span>
+          <span className="legend-title" data-testid="legend-title">{t('Legend', '图例')}</span>
           {legend.map((item) => (
             <span key={item.status} className="legend-chip" data-testid={`legend-item-${item.status}`}>
               <i className={`legend-dot state-${item.status}`} aria-hidden="true" />
@@ -166,9 +173,9 @@ export function VisualizationCanvas({ data, step, solution, speed = 1 }: Props) 
         </div>
         <div className="canvas-metrics" data-testid="canvas-metrics">
           {metrics.map((metric) => (
-            <span key={metric.label} className="metric-chip">
+            <span key={localize(metric.label)} className="metric-chip">
               <b>{metric.value}</b>
-              {metric.label}
+              {localize(metric.label)}
             </span>
           ))}
         </div>
@@ -176,7 +183,7 @@ export function VisualizationCanvas({ data, step, solution, speed = 1 }: Props) 
 
       {data ? (
         <div className="canvas-input-echo" data-testid="canvas-input-echo">
-          当前输入: {data.raw}
+          {t('Input: ', '当前输入: ')}{data.raw}
         </div>
       ) : null}
     </div>

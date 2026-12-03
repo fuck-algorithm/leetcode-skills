@@ -1,14 +1,20 @@
 import { useState } from 'react';
-import type { InputSample, InputValidationResult, ProblemData } from '../../types';
+import type { InputSample, InputValidationResult, LocalizedText, ProblemData } from '../../types';
+
+function renderLocalizedText(value: LocalizedText, locale: 'en' | 'zh-CN'): string {
+  return typeof value === 'string' ? value : value[locale];
+}
 
 type Props = {
+  locale: 'en' | 'zh-CN';
   samples: InputSample[];
   validator: (raw: string) => InputValidationResult;
   randomGenerator: () => string;
   onChange: (data: ProblemData) => void;
 };
 
-export function DataInputBar({ samples, validator, randomGenerator, onChange }: Props) {
+export function DataInputBar({ locale, samples, validator, randomGenerator, onChange }: Props) {
+  const t = (english: string, chinese: string) => locale === 'en' ? english : chinese;
   const [raw, setRaw] = useState(samples[0]?.value ?? '');
   const [error, setError] = useState<string>('');
 
@@ -16,7 +22,9 @@ export function DataInputBar({ samples, validator, randomGenerator, onChange }: 
     setRaw(nextRaw);
     const result = validator(nextRaw);
     if (!result.valid) {
-      setError(result.error ?? '输入不合法');
+      setError(typeof result.error === 'string'
+        ? result.error
+        : result.error?.[locale] ?? t('Invalid input', '输入不合法'));
       return;
     }
     setError('');
@@ -29,7 +37,7 @@ export function DataInputBar({ samples, validator, randomGenerator, onChange }: 
   return (
     <section className="data-input-bar" data-testid="data-input-bar">
       <label className="input-label" htmlFor="algo-input">
-        输入数据
+        {t('Input', '输入数据')}
       </label>
       <input
         id="algo-input"
@@ -38,7 +46,7 @@ export function DataInputBar({ samples, validator, randomGenerator, onChange }: 
         value={raw}
         onChange={(event) => setRaw(event.target.value)}
         onBlur={() => handleCommit(raw)}
-        placeholder='例如: [1,2,3] 或 {"root":[1,2,3]}'
+        placeholder={t('e.g. [1,2,3] or {"root":[1,2,3]}', '例如: [1,2,3] 或 {"root":[1,2,3]}')}
       />
       {samples.map((sample) => (
         <button
@@ -48,7 +56,7 @@ export function DataInputBar({ samples, validator, randomGenerator, onChange }: 
           className="input-action-btn"
           onClick={() => handleCommit(sample.value)}
         >
-          {sample.label}
+          {locale === 'en' ? renderLocalizedText(sample.labelEn ?? sample.label, locale) : renderLocalizedText(sample.label, locale)}
         </button>
       ))}
       <button
@@ -57,7 +65,7 @@ export function DataInputBar({ samples, validator, randomGenerator, onChange }: 
         className="input-random-btn"
         onClick={() => handleCommit(randomGenerator())}
       >
-        随机合法数据
+        {t('Random valid input', '随机合法数据')}
       </button>
       {error ? <span className="input-error" data-testid="input-error">{error}</span> : null}
     </section>

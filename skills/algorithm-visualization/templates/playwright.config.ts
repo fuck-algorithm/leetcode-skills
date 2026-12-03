@@ -18,7 +18,7 @@ export default defineConfig({
   webServer: {
     command: `VITE_APP_BASE=/ npm run dev -- --port ${PLAYWRIGHT_PORT} --strictPort`,
     url: BASE_URL,
-    reuseExistingServer: true,
+    reuseExistingServer: false,
     timeout: 180_000
   },
   projects: [

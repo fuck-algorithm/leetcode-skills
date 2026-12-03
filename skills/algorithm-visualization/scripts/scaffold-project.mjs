@@ -52,7 +52,7 @@ function fail(message) {
 }
 
 function validate(args) {
-  for (const required of ['out', 'number', 'title', 'slug', 'repo', 'description-file']) {
+  for (const required of ['out', 'number', 'title', 'title-en', 'slug', 'repo', 'description-file']) {
     if (!args[required]) {
       fail(
         required === 'description-file'
@@ -212,8 +212,10 @@ function main() {
     '{题号}': args.number,
     '{中文标题}': args.title,
     '{英文标题}': args['title-en'] || deriveEnglishTitle(args.slug),
-    '{slug}': args.slug,
+    '{github_description}': `Interactive step-by-step algorithm visualization for LeetCode ${args.number}. ${args['title-en'] || deriveEnglishTitle(args.slug)} — React + TypeScript + D3.js.`,
     '{github_repo}': args.repo.replace(/\/$/, ''),
+    '{generated_github_topics}': JSON.stringify(['leetcode', 'algorithm', 'visualization', 'typescript', 'react', 'd3']),
+    '{slug}': args.slug,
     '{github_username}': args.owner || owner,
     '{题目描述}': JSON.stringify(problemText.description),
     '{题目约束}': JSON.stringify(problemText.constraints)

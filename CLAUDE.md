@@ -178,7 +178,7 @@ Cache reads are normalized by `scripts/leetcode_text.py`: HTML entities are deco
 3. **TDD Required**: Unit tests before implementation (`tests/unit/`)
 4. **Coverage Thresholds**: lines >= 60%, functions >= 60%, branches >= 50%
 5. **Required Docs** (in `docs/`): QUALITY_GATE.md, TEST_PLAN.md, ACCEPTANCE_CHECKLIST.md, ACCEPTANCE_REPORT_TEMPLATE.md, PROGRESSIVE_DELIVERY.md, PLAYWRIGHT_CASES.md, ANIMATION_SPEC.md
-5.6. **Problem Statement**: full problem statement + constraints are scaffold-injected into `problemText.ts` and shown via the header “算法题目” modal (AC-025, E2E-016)
+5.6. **Problem Statement**: full problem statement + constraints are scaffold-injected into `problemText.ts` and shown via the header “算法题目” modal (AC-025, E2E-018)
 6. **Animation Model**: semantic `AlgorithmStep.operation` + `narration`, stable node IDs, keyed D3 joins/transitions (no full redraw), fixed status legend, motion tokens in `features/animation/motion.ts`, reduced-motion fallback; enforced by AC-023 and `qa:guard`
 7. **Deployment**: GitHub Actions at `.github/workflows/deploy.yml` running guard, repo metadata, lint, type-check, build, coverage, E2E, then deploy-pages; `VITE_APP_BASE` derives the repo subpath
 8. **Repository Presentation**: `README.md` is English (default) and `README.zh-CN.md` is Simplified Chinese, linked both ways with matching structure; the GitHub repo has an English description and at least the topics `leetcode`, `algorithm`, `visualization`, `typescript`, `react`, `d3` (AC-024, `npm run qa:repo`)

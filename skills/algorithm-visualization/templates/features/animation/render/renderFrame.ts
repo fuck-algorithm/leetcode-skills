@@ -1,4 +1,4 @@
-import type { CanvasFrame } from '../../../types';
+import type { CanvasFrame, LocalizedText } from '../../../types';
 import { MOTION, motionDuration } from '../motion';
 import type { LayerSelection } from './common';
 import { renderArrows } from './arrows';
@@ -6,6 +6,8 @@ import { renderContainers } from './containers';
 import { renderEdges } from './edges';
 import { renderLabels } from './labels';
 import { renderNodes } from './nodes';
+
+const localized = (value: LocalizedText, locale: 'en' | 'zh-CN') => typeof value === 'string' ? value : value[locale];
 
 /**
  * 单帧渲染入口：分层 keyed join + 过渡。
@@ -15,9 +17,18 @@ export function renderFrame(
   layer: LayerSelection,
   frame: CanvasFrame,
   speed: number,
-  reduced: boolean
+  reduced: boolean,
+  locale: 'en' | 'zh-CN' = 'zh-CN'
 ): void {
-  const nodeById = new Map(frame.nodes.map((node) => [node.id, node]));
+  const visibleFrame = locale === 'en'
+    ? {
+        ...frame,
+        nodes: frame.nodesEn ?? frame.nodes,
+        arrows: frame.arrowsEn ?? frame.arrows.map(arrow => ({ ...arrow, text: arrow.text ? localized(arrow.text, locale) : undefined })),
+        labels: (frame.labelsEn ?? frame.labels).map(label => ({ ...label, text: localized(label.text, locale), detail: label.detail ? localized(label.detail, locale) : undefined }))
+      }
+    : frame;
+  const nodeById = new Map(visibleFrame.nodes.map((node) => [node.id, node]));
   const timing = {
     enterMs: motionDuration(MOTION.enterMs, speed, reduced),
     updateMs: motionDuration(MOTION.updateMs, speed, reduced),
@@ -28,11 +39,11 @@ export function renderFrame(
 
   renderContainers(layer.select<SVGGElement>('.layer-containers'), frame.containers ?? [], timing);
   renderEdges(layer.select<SVGGElement>('.layer-edges'), frame.edges, nodeById, timing);
-  renderArrows(layer.select<SVGGElement>('.layer-arrows'), frame.arrows, timing);
-  renderNodes(layer.select<SVGGElement>('.layer-nodes'), frame.nodes, timing);
+  renderArrows(layer.select<SVGGElement>('.layer-arrows'), visibleFrame.arrows, timing, locale);
+  renderNodes(layer.select<SVGGElement>('.layer-nodes'), visibleFrame.nodes, timing, locale);
   renderLabels(
     layer.select<SVGGElement>('.layer-labels'),
-    frame.labels,
+    visibleFrame.labels,
     nodeById,
     timing,
     frame.containers ?? [],

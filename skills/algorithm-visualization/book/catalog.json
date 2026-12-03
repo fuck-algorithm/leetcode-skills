@@ -287,7 +287,7 @@
     {
       "id": "B01-C002",
       "volume": "B01",
-      "title": "题目描述展示（AC-025，Blocking）：现行强约束",
+      "title": "双语UI与题目描述展示（AC-025，Blocking）：现行强约束",
       "summary": "原强约束编号保持不变；执行本领域时必须核对",
       "status": "ready",
       "path": "book/01-product/002-blocking-problem-modal.md",

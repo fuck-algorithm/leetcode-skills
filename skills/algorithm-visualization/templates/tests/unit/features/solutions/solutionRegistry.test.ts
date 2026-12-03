@@ -37,7 +37,7 @@ describe('createSolutionRegistry', () => {
       }
       for (const arrow of step.frame.arrows) {
         expect(arrow.id.length).toBeGreaterThan(0);
-        expect(Boolean(arrow.text?.trim()) || arrow.kind === 'pointer').toBe(true);
+        expect(Boolean(typeof arrow.text === 'string' ? arrow.text.trim() : arrow.text?.en.trim()) || arrow.kind === 'pointer').toBe(true);
       }
 
       const focused = step.frame.nodes.filter(
@@ -133,4 +133,15 @@ describe('createSolutionRegistry', () => {
     const parsed = JSON.parse(raw);
     expect(Array.isArray(parsed)).toBe(true);
   });
+});
+
+
+it('provides English teaching text without changing snapshot identity', () => {
+  for (const step of createSolutionRegistry()[0].steps) {
+    expect(step.titleEn).toBeTruthy();
+    expect(step.narrationEn).toBeTruthy();
+    expect(step.titleEn).not.toMatch(/[\u4e00-\u9fff]/);
+    expect(step.narrationEn).not.toMatch(/[\u4e00-\u9fff]/);
+    expect(step.frame.notesEn?.length).toBeGreaterThan(0);
+  }
 });

@@ -73,7 +73,7 @@
 - Rubric >= 80
 - 无 P0/P1
 - `npm run qa:repo` 通过
-- AC-025 通过：题面完整展示，E2E-016 绿灯，`qa:guard` 校验 `problemText.ts`
+- AC-025 通过：题面完整展示，E2E-018 绿灯，`qa:guard` 校验 `problemText.ts`
 
 ## 使用建议
 

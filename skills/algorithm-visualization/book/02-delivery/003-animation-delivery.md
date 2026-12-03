@@ -45,7 +45,7 @@
 ```bash
 npm run test:unit        # motion 工具与步骤结构
 npm run test:coverage    # 覆盖率门槛
-npm run test:e2e         # 16 条必过用例（含动效断言与题目描述弹层）
+npm run test:e2e         # 18 条必过用例（含动效断言与题目描述弹层）
 npm run qa:full
 ```
 

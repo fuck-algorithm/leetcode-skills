@@ -1,5 +1,5 @@
 import * as d3 from 'd3';
-import type { CanvasNode } from '../../../types';
+import type { CanvasNode, LocalizedText } from '../../../types';
 import { fitNodeLabel } from '../text';
 import { normalizeNodeStatus } from '../motion';
 import { nodeRadius, type LayerSelection, type RenderTiming } from './common';
@@ -8,7 +8,11 @@ import { nodeRadius, type LayerSelection, type RenderTiming } from './common';
  * 按稳定 id 复用节点，位置只动 transform；
  * 入场缩放淡入、退场缩放淡出，避免整屏重建。
  */
-export function renderNodes(layer: LayerSelection, nodesData: CanvasNode[], timing: RenderTiming): void {
+function localized(value: LocalizedText, locale: 'en' | 'zh-CN'): string {
+  return typeof value === 'string' ? value : value[locale];
+}
+
+export function renderNodes(layer: LayerSelection, nodesData: CanvasNode[], timing: RenderTiming, locale: 'en' | 'zh-CN' = 'zh-CN'): void {
   const join = layer
     .selectAll<SVGGElement, CanvasNode>('g.canvas-node')
     .data(nodesData, (node) => node.id);
@@ -114,13 +118,14 @@ export function renderNodes(layer: LayerSelection, nodesData: CanvasNode[], timi
   nodes.each(function (node) {
     const group = d3.select(this);
     const radius = nodeRadius(node);
-    const fitted = fitNodeLabel(node.label, radius, 16, 12);
-    group.attr('aria-label', node.badge ? `${node.label}，${node.badge}` : node.label);
+    const fullLabel = localized(node.label, locale);
+    const fitted = fitNodeLabel(fullLabel, radius, 16, 12);
+    group.attr('aria-label', node.badge ? `${fullLabel}, ${node.badge}` : fullLabel);
     group
       .selectAll<SVGTitleElement, CanvasNode>('title')
       .data([node])
       .join('title')
-      .text(node.label);
+      .text(fullLabel);
     group
       .select<SVGTextElement>('text.node-label')
       .text(fitted.text)
@@ -136,7 +141,7 @@ export function renderNodes(layer: LayerSelection, nodesData: CanvasNode[], timi
 
   nodes
     .select<SVGTextElement>('text.node-sublabel')
-    .text((node) => node.sublabel ?? '')
+    .text((node) => node.sublabel ? localized(node.sublabel, locale) : '')
     .attr('y', (node) => nodeRadius(node) + 15)
     .attr('opacity', (node) => (node.sublabel ? 1 : 0));
 }

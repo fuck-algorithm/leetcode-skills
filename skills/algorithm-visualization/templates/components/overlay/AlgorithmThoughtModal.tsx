@@ -2,10 +2,11 @@ type Props = {
   open: boolean;
   title: string;
   content: string;
+  locale: 'en' | 'zh-CN';
   onClose: () => void;
 };
 
-export function AlgorithmThoughtModal({ open, title, content, onClose }: Props) {
+export function AlgorithmThoughtModal({ open, title, content, locale, onClose }: Props) {
   if (!open) {
     return null;
   }
@@ -20,9 +21,9 @@ export function AlgorithmThoughtModal({ open, title, content, onClose }: Props) 
         }}
       >
         <header className="thought-header">
-          <h3>{title} - 解题思路</h3>
+          <h3>{title} - {locale === 'en' ? 'Solution Approach' : '解题思路'}</h3>
           <button type="button" data-testid="thought-modal-close" className="close-btn" onClick={onClose}>
-            关闭
+            {locale === 'en' ? 'Close' : '关闭'}
           </button>
         </header>
         <pre className="thought-content">{content}</pre>

@@ -1,10 +1,12 @@
 import type { ProblemConfig } from '../../types';
+import { GitHubBadge } from './GitHubBadge';
 
 type Props = {
   config: ProblemConfig;
+  locale: 'en' | 'zh-CN';
 };
 
-export function ProblemHeader({ config }: Props) {
+export function ProblemHeader({ config, locale }: Props) {
   return (
     <header className="problem-header" data-testid="problem-header">
       <a
@@ -14,7 +16,7 @@ export function ProblemHeader({ config }: Props) {
         target="_blank"
         rel="noreferrer"
       >
-        返回 LeetCode Hot 100
+        {locale === 'en' ? 'LeetCode Hot 100' : '返回 LeetCode Hot 100'}
       </a>
 
       <a
@@ -24,8 +26,9 @@ export function ProblemHeader({ config }: Props) {
         target="_blank"
         rel="noreferrer"
       >
-        LeetCode {config.number}. {config.title}
+        LeetCode {config.number}. {locale === 'en' ? config.titleEn : config.title}
       </a>
+      <GitHubBadge repoUrl={config.githubRepoUrl} locale={locale} />
     </header>
   );
 }

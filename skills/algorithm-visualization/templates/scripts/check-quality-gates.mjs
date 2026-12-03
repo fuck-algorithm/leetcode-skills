@@ -33,12 +33,17 @@ const docRequiredSnippets = {
     '验收轮次记录',
     'AC-023',
     'AC-024',
+    'AC-025',
+    '18 条',
+    'English',
     'PASS',
     'FAIL'
   ],
   'docs/PROGRESSIVE_DELIVERY.md': ['阶段与最终通过关系', 'B1-B7'],
-  'docs/PLAYWRIGHT_CASES.md': ['E2E-001', 'E2E-015', '必过集合', 'AC-024'],
+  'docs/PLAYWRIGHT_CASES.md': ['E2E-001', 'E2E-017', '必过集合', '18 条', 'AC-024', 'AC-025'],
   'docs/ANIMATION_SPEC.md': [
+    'AC-024',
+    'AC-025',
     '运动语法',
     '状态图例',
     '稳定布局',
@@ -317,7 +322,7 @@ if (!fs.existsSync(pkgPath)) {
   fail('缺少 package.json');
 } else {
   const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
-  for (const script of ['test:unit', 'test:coverage', 'test:e2e', 'qa:guard', 'qa:full']) {
+  for (const script of ['test:unit', 'test:coverage', 'test:e2e', 'qa:guard', 'qa:repo', 'qa:full', 'qa:full:release']) {
     if (!pkg.scripts?.[script]) {
       fail(`package.json 缺少脚本: ${script}`);
     }
@@ -331,7 +336,7 @@ if (!fs.existsSync(pkgPath)) {
 }
 
 // 7. 生成项目不允许残留模板占位符
-const placeholderPattern = /\{(题号|中文标题|英文标题|slug|github_repo|github_username)\}/;
+const placeholderPattern = /\{(题号|中文标题|英文标题|github_description|slug|github_repo|github_username)\}/;
 for (const rel of ['App.tsx', 'index.html', 'package.json', 'vite.config.ts', 'README.md', 'README.zh-CN.md']) {
   const full = path.join(root, rel);
   if (fs.existsSync(full) && placeholderPattern.test(fs.readFileSync(full, 'utf8'))) {

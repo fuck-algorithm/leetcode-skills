@@ -492,8 +492,8 @@ if (requireFile(scaffoldFile)) {
 const e2eFile = path.join(TEMPLATE_DIR, "tests/e2e/acceptance.spec.ts");
 if (exists(e2eFile)) {
   const ids = new Set([...read(e2eFile).matchAll(/test\(\s*['"`](E2E-\d{3})/g)].map((m) => m[1]));
-  if (ids.size !== 16) fail(`E2E 用例数应为 16，实际 ${ids.size}`);
-  for (let i = 1; i <= 16; i += 1) {
+  if (ids.size !== 18) fail(`E2E 用例数应为 18，实际 ${ids.size}`);
+  for (let i = 1; i <= 18; i += 1) {
     const id = `E2E-${String(i).padStart(3, "0")}`;
     if (!ids.has(id)) fail(`缺少 E2E 用例 ${id}`);
   }
@@ -506,7 +506,7 @@ const matrixFile = path.join(SKILL_DIR, "book/11-testing/008-e2e-matrix.md");
 const acMatrixFile = path.join(SKILL_DIR, "book/11-testing/009-ac-matrix.md");
 if (exists(matrixFile) && exists(acMatrixFile)) {
   const matrix = read(matrixFile) + read(acMatrixFile);
-  for (let i = 1; i <= 16; i += 1) {
+  for (let i = 1; i <= 18; i += 1) {
     const id = `E2E-${String(i).padStart(3, "0")}`;
     if (!matrix.includes(id)) fail(`验收矩阵缺少 ${id}`);
   }
@@ -527,7 +527,9 @@ for (const doc of docsToCheck) {
   const file = path.join(TEMPLATE_DIR, doc);
   if (!exists(file)) continue;
   const text = read(file);
-  if (!text.includes("AC-023")) fail(`${doc} 未覆盖 AC-023`);
+  for (const id of ["AC-023", "AC-024", "AC-025"]) {
+    if (!text.includes(id)) fail(`${doc} 未覆盖 ${id}`);
+  }
 }
 for (const doc of ["docs/QUALITY_GATE.md", "docs/TEST_PLAN.md", "docs/PLAYWRIGHT_CASES.md", "docs/ACCEPTANCE_REPORT_TEMPLATE.md", "docs/ACCEPTANCE_CHECKLIST.md"]) {
   const file = path.join(TEMPLATE_DIR, doc);

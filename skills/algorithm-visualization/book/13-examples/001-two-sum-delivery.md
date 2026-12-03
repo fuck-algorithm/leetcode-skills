@@ -75,7 +75,7 @@
 ### 阶段 5: 工程化与验收
 
 1. 运行 `npm run qa:full`，全部通过（含覆盖率与 E2E）；其中 `qa:guard` 会校验双语 README（`README.md` 英文默认 + `README.zh-CN.md` 简体中文，互链与结构一致）
-2. 运行 `npm run test:e2e`，16 条 Playwright 用例 100% 通过（含 E2E-016 题目描述弹层）
+2. 运行 `npm run test:e2e`，18 条 Playwright 用例 100% 通过（含 E2E-018 题目描述弹层）
 3. 核对根目录 `README.md` 与 `README.zh-CN.md` 均存在且为双语（英文默认、无中文泄漏，见第 19、39 条）；确认页面“算法题目”入口的题目描述弹层正文非空且为完整题干（见第 41 条）
 4. 配置仓库展示（若仓库尚未创建，先创建并推送）：
    ```bash

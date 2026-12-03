@@ -318,3 +318,23 @@ describe('renderFrame', () => {
     expect(container.selectAll('g.container-pointer').size()).toBe(0);
   });
 });
+
+it('renders English nodes, arrows and labels while retaining layout bounds and identity', () => {
+  const layer = setup();
+  const snapshot = frame({
+    nodes: [node('a', { label: { 'zh-CN': '值', en: 'Value' } })],
+    arrows: [{ id: 'read', from: { x: 100, y: 100 }, to: { x: 200, y: 100 },
+      text: { 'zh-CN': '读取', en: 'Read value' } }],
+    labels: [{ id: 'explain', targetId: 'a', text: { 'zh-CN': '说明', en: 'Explanation' },
+      position: 'bottom' }],
+    layoutBounds: { x: -100, y: -100, width: 500, height: 500 }
+  });
+  renderFrame(layer, snapshot, 1, true, 'en');
+  expect(layer.select('.node-label').text()).toBe('Value');
+  expect(layer.select('.arrow-label').text()).toBe('Read value');
+  expect(layer.select('.label-text').text()).toBe('Explanation');
+  expect(layer.select('.canvas-node').attr('data-node-id')).toBe('a');
+  renderFrame(layer, snapshot, 1, true, 'zh-CN');
+  expect(layer.select('.node-label').text()).toBe('值');
+  expect(layer.select('.label-text').text()).toBe('说明');
+});

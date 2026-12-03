@@ -10,7 +10,7 @@
 满足以下条件才可标记 Done：
 
 1. 功能实现：符合 SKILL.md 中硬约束
-2. 测试通过：`test:coverage` 达标且 Playwright 16 条编号验收与3条几何用例全部通过
+2. 测试通过：`test:coverage` 达标且 Playwright 18 条编号验收与3条几何用例全部通过
 3. 工程通过：lint/type-check/build 全绿
 4. 文档与仓库展示齐全：双语 README（英文默认 + 简体中文）+ TEST_PLAN + 验收报告；页面有完整题目描述（`problemText.ts` 已注入，弹层可读）；GitHub 仓库有英文描述与必需 Topics（`npm run qa:repo` 通过）
 5. 证据完整：输出命令、截图、结果记录

@@ -8,6 +8,7 @@ import { getSetting, setSetting } from '../../services/storage/indexedDbStore';
 import type { AlgorithmStep, CodeArtifact, Language } from '../../types';
 
 type Props = {
+  locale: 'en' | 'zh-CN';
   language: Language;
   onLanguageChange: (language: Language) => void;
   codeArtifacts: Record<Language, CodeArtifact>;
@@ -68,7 +69,7 @@ function renderPrismTokens(tokens: Array<string | PrismTokenLike>, keyPrefix: st
   });
 }
 
-export function CodePanel({ language, onLanguageChange, codeArtifacts, step }: Props) {
+export function CodePanel({ locale, language, onLanguageChange, codeArtifacts, step }: Props) {
   const artifact = codeArtifacts[language];
   const highlighted = resolveLines(step, artifact);
 
@@ -99,7 +100,7 @@ export function CodePanel({ language, onLanguageChange, codeArtifacts, step }: P
   }
 
   return (
-    <div className="code-panel" data-testid="code-panel">
+    <div className="code-panel" data-testid="code-panel" aria-label={locale === 'en' ? 'Source code' : '源代码'}>
       <div className="code-toolbar">
         {(Object.keys(LANGUAGE_LABELS) as Language[]).map((lang) => (
           <button
@@ -131,7 +132,7 @@ export function CodePanel({ language, onLanguageChange, codeArtifacts, step }: P
         })}
       </div>
 
-      <div className="variable-watch" data-testid="variable-watch">
+      <div className="variable-watch" data-testid="variable-watch" aria-label={locale === 'en' ? 'Variable values' : '变量值'}>
         {Object.entries(step.binding.variables).map(([name, value]) => (
           <div key={name} className="var-row">
             <span>{name}</span>

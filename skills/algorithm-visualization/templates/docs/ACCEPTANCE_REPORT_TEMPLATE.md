@@ -19,13 +19,13 @@
 | --- | --- | --- | --- |
 | B1 | 一票否决项为 0 |  |  |
 | B2 | lint/type-check/build/test:coverage/test:e2e 全通过 |  |  |
-| B3 | Playwright 必过集合（16 条编号 + 3 条几何）100% 通过 |  |  |
+| B3 | Playwright 必过集合（18 条编号 + 3 条几何）100% 通过 |  |  |
 | B4 | AC-001~AC-025 全部通过 |  |  |
 | B5 | P0/P1 缺陷为 0 |  |  |
 | B6 | Rubric 综合分 >= 80 |  |  |
 | B7 | 证据完整（命令/截图/闭环记录） |  |  |
 
-## AC 逐条验收结果（必须逐项填写）
+## AC 逐条验收结果（必须逐项填写；编号与 checklist 同步）
 
 | AC-ID | 结果 | 证据 | 备注 |
 | --- | --- | --- | --- |
@@ -61,6 +61,13 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 |  |  |  |  |  |  |
 
+## GitHub 仓库元数据核验
+
+- English description: {description}
+- Topics: {topics}
+- Pages homepage URL: {homepage_url}
+- 核验命令与结果：`gh repo view {owner}/{repo} --json description,repositoryTopics,homepageUrl`
+
 ## 质量评分（Rubric）
 
 | 项目 | 分数（0-5） | 备注 |
@@ -74,6 +81,7 @@
 | 多解法可比性 |  |  |
 | 稳定性 |  |  |
 | 工程发布质量 |  |  |
+| 国际化完整度 |  |  |
 | 文档完整性 |  |  |
 
 - Rubric 综合分：{score}
@@ -105,3 +113,6 @@ npm run test:e2e
 - `FAIL`：任一 Gate 失败
 
 本次结论：{PASS_or_FAIL}
+## 双语合并验收口径
+
+18 条编号E2E（E2E-001～E2E-018）与3条几何测试均需通过。AC-025包含English/简体中文UI与偏好/演示状态保持（E2E-016/E2E-017）及完整独立题目弹窗（E2E-018）。AC-024包含GitHub Pages首页URL。Star用固定时钟检查1800s缓存与失败冷却；完整发布执行`npm run qa:full:release`。

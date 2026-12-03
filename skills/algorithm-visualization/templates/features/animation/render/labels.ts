@@ -1,5 +1,5 @@
 import * as d3 from 'd3';
-import type { CanvasContainer, CanvasLabel, CanvasNode } from '../../../types';
+import type { CanvasContainer, CanvasLabel, CanvasNode, LocalizedText } from '../../../types';
 import { placeLabels, type LabelPlacement } from '../layout';
 import { fadeOutAndRemove } from './common';
 import type { LayerSelection, RenderTiming } from './common';
@@ -17,6 +17,7 @@ export function renderLabels(
   bounds?: { x: number; y: number; width: number; height: number }
 ): void {
   const valid = labelsData.filter((label) => nodeById.has(label.targetId));
+  const textOf = (text?: LocalizedText) => typeof text === 'string' ? text : text?.['zh-CN'] ?? '';
   const placements = placeLabels(valid, nodeById, { containers, bounds });
   const placementOf = (label: CanvasLabel): LabelPlacement | undefined => placements.get(label.id);
   const position = (label: CanvasLabel) => {
@@ -55,14 +56,14 @@ export function renderLabels(
 
   labels
     .select<SVGTextElement>('text.label-text')
-    .text((label) => label.text)
-    .attr('y', (label) => (label.detail ? -5 : 4));
+    .text((label) => textOf(label.text))
+    .attr('y', (label) => (textOf(label.detail) ? -5 : 4));
 
   labels
     .select<SVGTextElement>('text.label-detail')
-    .text((label) => label.detail ?? '')
+    .text((label) => textOf(label.detail))
     .attr('y', 12)
-    .attr('opacity', (label) => (label.detail ? 1 : 0));
+    .attr('opacity', (label) => (textOf(label.detail) ? 1 : 0));
 
   labels
     .select<SVGLineElement>('line.label-leader')

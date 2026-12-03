@@ -1,6 +1,7 @@
 # 动画规格说明（ANIMATION_SPEC）
 
 > 对应验收项：AC-023（动效语法与教学层完整）。
+> 最终 PASS 还必须满足 AC-024（仓库元数据）与 AC-025（双语 UI）；证据分别归档在验收报告和 E2E-018，不在本文件重复填写。
 > 本文件在实现画布前填写，验收时逐条核对。
 > 方法论见 Skill 规范书 B04（分镜）、B05（视觉语言）、B06（布局）；旧 `references/08-animation-motion-design.md` 仅为兼容导航。调用 Skill 时可通过 `book.mjs route step-design`、`route element-design` 按需定位。以下表格是本题执行记录，不是模板已实现的业务能力，也不允许把“待实测”直接改为“通过”。
 

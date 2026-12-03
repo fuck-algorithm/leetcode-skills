@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react';
 
 type Props = {
+  locale: 'en' | 'zh-CN';
   currentStep: number;
   totalSteps: number;
   isPlaying: boolean;
@@ -17,6 +18,7 @@ const SPEED_OPTIONS = [0.5, 1, 1.5, 2, 3];
 
 export function PlaybackControls(props: Props) {
   const {
+    locale,
     currentStep,
     totalSteps,
     isPlaying,
@@ -30,6 +32,7 @@ export function PlaybackControls(props: Props) {
   } = props;
 
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const t = (english: string, chinese: string) => locale === 'en' ? english : chinese;
 
   const progressPercent = useMemo(() => {
     if (totalSteps <= 1) {
@@ -53,16 +56,16 @@ export function PlaybackControls(props: Props) {
     <footer className="playback-footer" data-testid="playback-controls">
       <div className="playback-row">
         <button type="button" data-testid="prev-step-btn" className="playback-btn" onClick={onPrev}>
-          上一步 [←]
+          {t('Previous [←]', '上一步 [←]')}
         </button>
         <button type="button" data-testid="play-pause-btn" className="playback-btn primary" onClick={onPlayPause}>
-          {isPlaying ? '暂停 [Space]' : '播放 [Space]'}
+          {isPlaying ? t('Pause [Space]', '暂停 [Space]') : t('Play [Space]', '播放 [Space]')}
         </button>
         <button type="button" data-testid="next-step-btn" className="playback-btn" onClick={onNext}>
-          下一步 [→]
+          {t('Next [→]', '下一步 [→]')}
         </button>
         <button type="button" data-testid="reset-playback-btn" className="playback-btn" onClick={onReset}>
-          重置 [R]
+          {t('Reset [R]', '重置 [R]')}
         </button>
 
         <div className="speed-group">
@@ -100,7 +103,7 @@ export function PlaybackControls(props: Props) {
       </div>
 
       <div className="timeline-meta" data-testid="timeline-meta">
-        Step {Math.min(currentStep + 1, Math.max(totalSteps, 1))} / {Math.max(totalSteps, 1)}
+        {t('Step', '步骤')} {Math.min(currentStep + 1, Math.max(totalSteps, 1))} / {Math.max(totalSteps, 1)}
       </div>
     </footer>
   );

@@ -6,6 +6,7 @@ import type { ProblemConfig } from '../../../../types';
 const config: ProblemConfig = {
   number: 1,
   title: '两数之和',
+  titleEn: 'Two Sum',
   slug: 'two-sum',
   leetcodeUrl: 'https://leetcode.cn/problems/two-sum/',
   hot100Url: 'https://fuck-algorithm.github.io/leetcode-hot-100/',

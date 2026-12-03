@@ -7,11 +7,11 @@
 
 ## 3. 必过集合（Blocking E2E）
 
-`tests/e2e/acceptance.spec.ts` 中全部 16 条用例均为必过集合，必须 100% 通过；另加 `tests/e2e/canvas-geometry.spec.ts` 的3条几何用例，同样阻断发布：
+`tests/e2e/acceptance.spec.ts` 中全部 18 条用例均为必过集合，必须 100% 通过；另加 `tests/e2e/canvas-geometry.spec.ts` 的3条几何用例，同样阻断发布：
 
 - E2E-001 ~ E2E-010
 - E2E-011（题目含多解法时必须通过；单解法时该用例会自检并跳过多解法分支）
-- E2E-012 ~ E2E-016
+- E2E-012 ~ E2E-018
 
 ## 4. 执行阈值
 

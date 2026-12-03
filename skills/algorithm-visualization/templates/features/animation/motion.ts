@@ -21,14 +21,16 @@ export const MOTION = {
 } as const;
 
 export const STATUS_LABELS: Record<NodeStatus, string> = {
-  idle: '未处理',
-  current: '当前',
-  compare: '比较',
-  visited: '已访问',
-  done: '已完成',
-  path: '最终路径',
-  error: '冲突'
+  idle: '未处理', current: '当前', compare: '比较', visited: '已访问', done: '已完成', path: '最终路径', error: '冲突'
 };
+
+const STATUS_LABELS_EN: Record<NodeStatus, string> = {
+  idle: 'Idle', current: 'Current', compare: 'Comparing', visited: 'Visited', done: 'Done', path: 'Result path', error: 'Conflict'
+};
+
+export function statusLabel(status: NodeStatus, locale: 'en' | 'zh-CN'): string {
+  return locale === 'en' ? STATUS_LABELS_EN[status] : STATUS_LABELS[status];
+}
 
 /** 固定四色图例：不随步骤增删，观众不需要反复学习颜色。 */
 export const DEFAULT_LEGEND: LegendItem[] = [
@@ -36,6 +38,13 @@ export const DEFAULT_LEGEND: LegendItem[] = [
   { status: 'compare', label: STATUS_LABELS.compare },
   { status: 'visited', label: STATUS_LABELS.visited },
   { status: 'done', label: STATUS_LABELS.done }
+];
+
+const DEFAULT_LEGEND_EN: LegendItem[] = [
+  { status: 'current', label: STATUS_LABELS_EN.current },
+  { status: 'compare', label: STATUS_LABELS_EN.compare },
+  { status: 'visited', label: STATUS_LABELS_EN.visited },
+  { status: 'done', label: STATUS_LABELS_EN.done }
 ];
 
 const OPERATION_LABELS: Record<StepOperation, string> = {
@@ -69,24 +78,27 @@ export function normalizeNodeStatus(node: CanvasNode): NodeStatus {
   return 'idle';
 }
 
-export function resolveLegend(frame: CanvasFrame): LegendItem[] {
+export function resolveLegend(frame: CanvasFrame, locale: 'en' | 'zh-CN' = 'zh-CN'): LegendItem[] {
+  const labels = locale === 'en' ? STATUS_LABELS_EN : STATUS_LABELS;
   if (frame.legend && frame.legend.length > 0) {
-    return frame.legend;
+    return frame.legend.map((item) => ({ ...item, label: labels[item.status] }));
   }
 
   const used = new Set(frame.nodes.map(normalizeNodeStatus));
+  const base = locale === 'en' ? DEFAULT_LEGEND_EN : DEFAULT_LEGEND;
   const extras: NodeStatus[] = ['path', 'error'];
   return [
-    ...DEFAULT_LEGEND,
+    ...base,
     ...extras
       .filter((status) => used.has(status))
-      .map((status) => ({ status, label: STATUS_LABELS[status] }))
+      .map((status) => ({ status, label: labels[status] }))
   ];
 }
 
-export function deriveMetrics(frame: CanvasFrame): MetricItem[] {
-  if (frame.metrics && frame.metrics.length > 0) {
-    return frame.metrics;
+export function deriveMetrics(frame: CanvasFrame, locale: 'en' | 'zh-CN' = 'zh-CN'): MetricItem[] {
+  const metrics = locale === 'en' ? frame.metricsEn ?? frame.metrics : frame.metrics;
+  if (metrics && metrics.length > 0) {
+    return metrics;
   }
 
   let active = 0;
@@ -100,15 +112,43 @@ export function deriveMetrics(frame: CanvasFrame): MetricItem[] {
     }
   }
 
-  return [
-    { label: '节点', value: frame.nodes.length },
-    { label: '进行中', value: active },
-    { label: '已访问', value: visited }
-  ];
+  return locale === 'en'
+    ? [
+        { label: 'Nodes', value: frame.nodes.length },
+        { label: 'Active', value: active },
+        { label: 'Visited', value: visited }
+      ]
+    : [
+        { label: '节点', value: frame.nodes.length },
+        { label: '进行中', value: active },
+        { label: '已访问', value: visited }
+      ];
 }
 
-export function operationLabel(operation?: StepOperation): string {
-  return operation ? OPERATION_LABELS[operation] : '';
+const OPERATION_LABELS_EN: Record<StepOperation, string> = {
+  calculate: 'Calculate',
+  update: 'Update',
+  init: 'Initialize',
+  read: 'Read',
+  compare: 'Compare',
+  swap: 'Swap',
+  move: 'Move',
+  insert: 'Insert',
+  remove: 'Remove',
+  visit: 'Visit',
+  match: 'Match',
+  push: 'Push',
+  pop: 'Pop',
+  enqueue: 'Enqueue',
+  dequeue: 'Dequeue',
+  recurse: 'Recurse',
+  return: 'Return',
+  done: 'Done'
+};
+
+export function operationLabel(operation?: StepOperation, locale: 'en' | 'zh-CN' = 'zh-CN'): string {
+  if (!operation) return '';
+  return locale === 'en' ? OPERATION_LABELS_EN[operation] : OPERATION_LABELS[operation];
 }
 
 export function prefersReducedMotion(): boolean {

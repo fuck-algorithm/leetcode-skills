@@ -10,6 +10,10 @@ type CachedValue<T> = {
   expiresAt: number;
 };
 
+type RetryValue = {
+  retryAfter: number;
+};
+
 /**
  * IndexedDB 在部分环境（隐私模式、SSR、旧浏览器）不可用。
  * 这里保留进程内 fallback，保证偏好与缓存读写永远不会让页面崩溃。
@@ -98,6 +102,25 @@ export async function getCached<T>(key: string): Promise<T | undefined> {
 export async function getCachedEvenExpired<T>(key: string): Promise<T | undefined> {
   const payload = await readCached<T>(key);
   return payload?.value;
+}
+
+export async function setRetryAfter(key: string, cooldownMs: number): Promise<void> {
+  await setCached<RetryValue>(key, { retryAfter: Date.now() + cooldownMs }, cooldownMs / 1000);
+}
+
+export async function getRetryAfter(key: string): Promise<number | null> {
+  const value = await getCached<RetryValue>(key);
+  return value && Number.isFinite(value.retryAfter) ? value.retryAfter : null;
+}
+
+export async function clearRetryAfter(key: string): Promise<void> {
+  memoryCache.delete(key);
+  try {
+    const db = await getDb();
+    await db?.delete(STORE_CACHE, key);
+  } catch {
+    // Retry state is best-effort, like cache writes.
+  }
 }
 
 async function readCached<T>(key: string): Promise<CachedValue<T> | undefined> {

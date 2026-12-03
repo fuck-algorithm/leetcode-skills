@@ -11,7 +11,9 @@
  */
 
 import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
 
+const GENERATED_TOPICS = new Set(JSON.parse(fs.readFileSync('package.json', 'utf8').generatedGithubTopics ?? '[]'));
 const REQUIRED_TOPICS = ['leetcode', 'algorithm', 'visualization', 'typescript', 'react', 'd3'];
 const MIN_TOPICS = REQUIRED_TOPICS.length;
 const MIN_DESCRIPTION_LENGTH = 20;
@@ -54,7 +56,7 @@ function resolveRepo(arg) {
 
 function readMetadata(repo) {
   try {
-    const raw = execFileSync('gh', ['repo', 'view', repo, '--json', 'description,repositoryTopics'], {
+    const raw = execFileSync('gh', ['repo', 'view', repo, '--json', 'description,repositoryTopics,homepageUrl'], {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
     });
@@ -93,7 +95,7 @@ function validateTopics(topics) {
   if (names.size < MIN_TOPICS) {
     fail(`GitHub Topics 不足：当前 ${names.size} 个，至少需要 ${MIN_TOPICS} 个（AC-024）`);
   }
-  const missing = REQUIRED_TOPICS.filter((topic) => !names.has(topic));
+  const missing = [...REQUIRED_TOPICS, ...GENERATED_TOPICS].filter((topic) => !names.has(topic));
   if (missing.length > 0) {
     fail(`GitHub Topics 缺少必需标签：${missing.join(', ')}`);
   }
@@ -118,6 +120,19 @@ function main() {
   console.log(`[repo] ${repo}`);
   console.log(`[repo] description: ${metadata.description ?? ''}`);
   console.log(`[repo] topics: ${topics.join(', ') || '(none)'}`);
+  console.log(`[repo] homepageUrl: ${metadata.homepageUrl ?? '(empty)'}`);
+  if (metadata.homepageUrl) {
+    try {
+      const homepage = new URL(metadata.homepageUrl);
+      if (!/\.github\.io$/i.test(homepage.hostname)) {
+        fail(`GitHub homepage 必须是 Pages URL，当前为 ${metadata.homepageUrl}`);
+      }
+    } catch {
+      fail(`GitHub homepage URL 无效：${metadata.homepageUrl}`);
+    }
+  } else {
+    fail('GitHub homepage URL 为空：必须指向 GitHub Pages 演示');
+  }
 
   if (!ok) {
     process.exit(1);
